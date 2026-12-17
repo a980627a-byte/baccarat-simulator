@@ -637,6 +637,49 @@
   .rank-no.r1{background:linear-gradient(160deg,#f3d67c,#c39a35); color:#241b04; border-color:#a8822c}
   .rank-no.r2{background:linear-gradient(160deg,#e8ecef,#aeb8bf); color:#2a3138; border-color:#8d979f}
   .rank-no.r3{background:linear-gradient(160deg,#e0a878,#b0713c); color:#331d08; border-color:#8f5a2c}
+  .rank-row{flex-wrap:wrap}
+  .rank-row.top1,.rank-row.top2,.rank-row.top3{margin:0 -16px; padding-left:16px; padding-right:16px}
+  .rank-row.top1{background:linear-gradient(90deg, rgba(216,180,90,.2), rgba(216,180,90,.03))}
+  .rank-row.top2{background:linear-gradient(90deg, rgba(190,200,208,.16), rgba(190,200,208,.02))}
+  .rank-row.top3{background:linear-gradient(90deg, rgba(192,127,72,.16), rgba(192,127,72,.02))}
+  .rank-row.me{box-shadow:inset 0 0 0 1.5px rgba(216,180,90,.65)}
+  .rank-no.r1,.rank-no.r2,.rank-no.r3{width:40px; height:40px; font-size:17px; border-width:2px}
+  .rank-no.r1{box-shadow:0 0 0 3px rgba(216,180,90,.35), 0 4px 10px rgba(195,154,53,.45)}
+  .rank-no.r2{box-shadow:0 0 0 3px rgba(174,184,191,.3), 0 4px 10px rgba(120,130,140,.35)}
+  .rank-no.r3{box-shadow:0 0 0 3px rgba(176,113,60,.3), 0 4px 10px rgba(143,90,44,.35)}
+  .medal-label{font-size:11px; font-weight:900; letter-spacing:.06em; padding:2px 8px; border-radius:99px}
+  .medal-label.m1{background:rgba(216,180,90,.22); color:var(--gold); border:1px solid rgba(216,180,90,.6)}
+  .medal-label.m2{background:rgba(174,184,191,.2); color:var(--muted); border:1px solid rgba(174,184,191,.6)}
+  .medal-label.m3{background:rgba(192,127,72,.2); color:#d08a4e; border:1px solid rgba(192,127,72,.55)}
+  .my-rank-badge{font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; background:linear-gradient(160deg,#e8c96e,#c39a35); color:#241b04}
+  .rank-status{font-weight:900}
+  .rank-status.on{color:#35d07f}
+  .rank-status.off{color:var(--muted)}
+  .rank-moneys{display:flex; gap:20px; margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; flex:none}
+  .rank-money .rm-label{display:block; font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--muted)}
+  .rank-money .rm-value{font-weight:900; font-size:16.5px; white-space:nowrap}
+  .rank-money .rm-value.bal{color:var(--gold)}
+  .rank-money.active .rm-label{color:var(--gold)}
+  .rank-money.active .rm-value{font-size:18.5px}
+  .ranking-head{display:flex; align-items:center; gap:12px; margin:2px 2px 12px; flex-wrap:wrap}
+  .ranking-head h1{font-family:"Noto Serif TC",serif; font-size:clamp(24px,5.5vw,32px); margin:0; letter-spacing:.06em}
+  .ranking-head .online-count{color:var(--muted); font-size:14px; font-weight:700}
+  .ranking-head .online-count b{color:#35d07f}
+  .ranking-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; margin-bottom:12px}
+  .rank-stat{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:13px 16px}
+  .rank-stat .rs-label{font-size:12.5px; font-weight:800; letter-spacing:.08em; color:var(--muted)}
+  .rank-stat .rs-value{font-size:26px; font-weight:900; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .rank-stat .rs-value.gold{color:var(--gold)}
+  .rank-stat .rs-value.green{color:#35d07f}
+  .rank-stat .rs-sub{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .ranking-controls{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px}
+  .ranking-note{color:var(--muted); font-size:13px; font-weight:700; margin:4px 2px 12px; font-variant-numeric:tabular-nums}
+  @media (max-width:640px){
+    .rank-moneys{gap:14px}
+    .rank-money .rm-value{font-size:15px}
+    .rank-money.active .rm-value{font-size:16.5px}
+    .rank-stat .rs-value{font-size:22px}
+  }
   .feed-list{list-style:none; margin:0; padding:4px 0}
   .feed-list li{
     display:flex; gap:11px; padding:9px 0; border-bottom:1px solid var(--line);
@@ -771,6 +814,7 @@
     </div>
     <div class="top-actions">
       <span class="conn-pill" id="connPill"><span class="cdot"></span><span id="connText">連線中…</span></span>
+      <button class="ghost-btn" id="rankingBtn" type="button">線上玩家排名<span class="friend-badge" id="rankOnlineBadge">連線中</span></button>
       <button class="ghost-btn" id="friendsBtn" type="button">好友<span class="friend-badge" id="friendOnlineBadge">0 線上</span></button>
       <button class="ghost-btn" id="soundBtn" type="button">音效：開</button>
       <button class="ghost-btn" id="resetBalanceBtn" type="button">重置餘額</button>
@@ -821,7 +865,7 @@
           VIP、皇家、星光廳最低下注 1,000，鑽石、翡翠廳最低 500，其餘最低 100。
           大廳上方可以搜尋牌間或荷官名字，也可以只看下注中、連莊、連閒的桌。
           餘額所有牌間共用，可以同時在多間下注，結算時會跳出通知。
-          上方「好友」可以看真好友在哪一間牌桌、跟隨進桌一起下注，同一桌的真人下注和聊天都會即時同步，所有人看到同一局同一副牌；還有真玩家排行榜和好友動態；
+          上方「好友」可以看真好友在哪一間牌桌、跟隨進桌一起下注，同一桌的真人下注和聊天都會即時同步，所有人看到同一局同一副牌；還有好友動態；上方「線上玩家排名」可以即時看所有真實玩家目前幾人線上、依餘額和盈虧的名次；
           大廳牌卡上的小頭像就是正在那間玩的真好友。
         </p>
       </section>
@@ -927,6 +971,25 @@
 
     <section class="friend-panel" id="friendFeedPanel" aria-label="好友動態" hidden>
       <ul class="feed-list" id="feedList"></ul>
+    </section>
+  </main>
+
+  <!-- ================= RANKING ================= -->
+  <main id="rankingView" hidden>
+    <div class="ranking-head">
+      <button class="back-btn" id="rankingBackBtn" type="button">← 返回大廳</button>
+      <h1>線上玩家排名</h1>
+      <span class="online-count" id="rankingOnlineCount"></span>
+    </div>
+    <section class="ranking-stats" id="rankingStats" aria-label="線上玩家統計"></section>
+    <div class="ranking-controls" role="group" aria-label="排名排序與篩選">
+      <button class="filter-chip active" type="button" data-ranking-sort="balance">依餘額</button>
+      <button class="filter-chip" type="button" data-ranking-sort="net">依盈虧</button>
+      <button class="filter-chip" type="button" id="rankingOnlineOnly" aria-pressed="false">只看線上玩家</button>
+    </div>
+    <p class="ranking-note" id="rankingNote"></p>
+    <section class="friend-panel" aria-label="所有真實玩家排名">
+      <div id="rankingList"></div>
     </section>
   </main>
 
@@ -2207,6 +2270,7 @@
     state.currentTableId = id;
     $("lobbyView").hidden = true;
     $("friendsView").hidden = true;
+    $("rankingView").hidden = true;
     $("tableView").hidden = false;
     $("flyLayer").innerHTML = "";
     lastCountdownSec = null;
@@ -2221,6 +2285,7 @@
     if(typeof cloudLeaveRoom === "function") cloudLeaveRoom();
     $("tableView").hidden = true;
     $("friendsView").hidden = true;
+    $("rankingView").hidden = true;
     $("lobbyView").hidden = false;
     updateLobby(syncedNow());
     // Roads re-rendered while the lobby was hidden lose their scroll spot;
@@ -2233,10 +2298,10 @@
     window.scrollTo(0,0);
   }
   $("backBtn").addEventListener("click", backToLobby);
-  document.querySelectorAll(".filter-chip").forEach(function(chip){
+  document.querySelectorAll(".filter-chip[data-filter]").forEach(function(chip){
     chip.addEventListener("click", function(){
       state.lobbyFilter = chip.getAttribute("data-filter");
-      document.querySelectorAll(".filter-chip").forEach(function(c){
+      document.querySelectorAll(".filter-chip[data-filter]").forEach(function(c){
         c.classList.toggle("active", c === chip);
       });
       updateLobby(syncedNow());
@@ -2424,6 +2489,8 @@
   var friendsDirty = false;
   var friendTab = "list";
   var rankSort = "balance";
+  var rankingSort = "balance";
+  var rankingOnlineOnly = false;
   var friendQuery = "";
 
   function esc(s){
@@ -2516,6 +2583,47 @@
       b.classList.toggle("selected", b.getAttribute("data-glyph") === profile.glyph);
     });
   }
+  function sortRankEntries(entries, mode){
+    entries.sort(function(a, b){
+      var primary = mode === "net" ? b.net - a.net : b.balance - a.balance;
+      if(primary) return primary;
+      var secondary = mode === "net" ? b.balance - a.balance : b.net - a.net;
+      if(secondary) return secondary;
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+    return entries;
+  }
+  function lastSeenText(ms){
+    if(!ms) return "";
+    var mins = Math.floor((Date.now() - ms) / 60000);
+    if(mins < 1) return "剛剛上線";
+    if(mins < 60) return mins + " 分鐘前上線";
+    var hours = Math.floor(mins / 60);
+    if(hours < 24) return hours + " 小時前上線";
+    return Math.floor(hours / 24) + " 天前上線";
+  }
+  var MEDAL_LABELS = ["冠軍", "亞軍", "季軍"];
+  function rankRowHtml(e, i, mode){
+    var t = e.online && e.tableId ? tableById(e.tableId) : null;
+    var where = e.online
+      ? '<span class="rank-status on">● 線上</span> · ' + (t ? "在" + esc(t.name) : "在大廳")
+      : '<span class="rank-status off">○ 離線</span>' +
+        (e.lastSeen ? " · " + lastSeenText(e.lastSeen) : "");
+    return '<div class="rank-row' + (e.me ? " me" : "") + (i < 3 ? " top" + (i + 1) : "") + '">' +
+      '<span class="rank-no' + (i < 3 ? " r" + (i + 1) : "") + '">' + (i + 1) + "</span>" +
+      avatarHtml(e, "small", true) +
+      '<div class="friend-info"><div class="friend-name">' + esc(e.name) +
+        (e.me ? '<span class="my-rank-badge">我 · 第 ' + (i + 1) + ' 名</span>' : "") +
+        (i < 3 ? '<span class="medal-label m' + (i + 1) + '">' + MEDAL_LABELS[i] + "</span>" : "") +
+        '<span class="lv-badge">Lv.' + e.level + "</span></div>" +
+        '<div class="friend-sub">' + where + "</div></div>" +
+      '<div class="rank-moneys">' +
+        '<div class="rank-money' + (mode === "balance" ? " active" : "") + '">' +
+          '<span class="rm-label">餘額</span><span class="rm-value bal">' + fmt(e.balance) + "</span></div>" +
+        '<div class="rank-money' + (mode === "net" ? " active" : "") + '">' +
+          '<span class="rm-label">累計盈虧</span><span class="rm-value">' + netHtml(e.net) + "</span></div>" +
+      "</div></div>";
+  }
   function renderFriends(){
     if(!profile) return;
     var realOnline = (typeof realOnlineFriendCount === "function") ? realOnlineFriendCount() : 0;
@@ -2526,26 +2634,9 @@
     if(typeof renderRealFriends === "function") renderRealFriends();
 
     var entries = (typeof realRankEntries === "function" && realRankEntries()) || [];
-    entries.sort(function(a, b){
-      return rankSort === "net" ? b.net - a.net : b.balance - a.balance;
-    });
+    sortRankEntries(entries, rankSort);
     setHtml($("rankList"), entries.length ? entries.map(function(e, i){
-      var t = e.tableId ? tableById(e.tableId) : null;
-      var where = e.me ? (t ? "在" + t.name : "在大廳") :
-                  (!e.online ? "離線" : (t ? "在" + t.name : "在大廳"));
-      var main = rankSort === "net" ? netHtml(e.net)
-                                    : '<span class="bal" style="color:var(--gold);font-weight:900">' + fmt(e.balance) + "</span>";
-      var sub = rankSort === "net" ? "餘額 " + fmt(e.balance) : "盈虧 " + netHtml(e.net);
-      return '<div class="rank-row' + (e.me ? " me" : "") + '">' +
-        '<span class="rank-no r' + (i + 1) + '">' + (i + 1) + "</span>" +
-        avatarHtml(e, "small", true) +
-        '<div class="friend-info"><div class="friend-name">' + esc(e.name) +
-          (e.me ? "（我）" : "") +
-          '<span class="real-badge">真人</span>' +
-          '<span class="lv-badge">Lv.' + e.level + "</span></div>" +
-          '<div class="friend-sub">' + where + "</div></div>" +
-        '<div class="friend-money"><div>' + main + '</div><div class="net">' + sub +
-        "</div></div></div>";
+      return rankRowHtml(e, i, rankSort);
     }).join("") :
       '<div class="friends-empty">排行榜只有真玩家，連線後就會顯示。<br>' +
       '複製上方邀請連結傳給朋友，邀他們一起上榜。</div>');
@@ -2594,6 +2685,7 @@
     if(typeof cloudLeaveRoom === "function") cloudLeaveRoom();
     $("lobbyView").hidden = true;
     $("tableView").hidden = true;
+    $("rankingView").hidden = true;
     $("friendsView").hidden = false;
     var input = $("myNameInput");
     if(document.activeElement !== input) input.value = profile.name;
@@ -2666,6 +2758,25 @@
       if(typeof cloudSyncProfile === "function") cloudSyncProfile();
     });
     $("friendsBtn").addEventListener("click", enterFriends);
+    $("rankingBtn").addEventListener("click", function(){
+      if(typeof enterRanking === "function") enterRanking();
+    });
+    $("rankingBackBtn").addEventListener("click", backToLobby);
+    document.querySelectorAll("[data-ranking-sort]").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        rankingSort = chip.getAttribute("data-ranking-sort");
+        document.querySelectorAll("[data-ranking-sort]").forEach(function(x){
+          x.classList.toggle("active", x === chip);
+        });
+        if(typeof renderRanking === "function") renderRanking();
+      });
+    });
+    $("rankingOnlineOnly").addEventListener("click", function(){
+      rankingOnlineOnly = !rankingOnlineOnly;
+      this.classList.toggle("active", rankingOnlineOnly);
+      this.setAttribute("aria-pressed", rankingOnlineOnly ? "true" : "false");
+      if(typeof renderRanking === "function") renderRanking();
+    });
     $("friendsBackBtn").addEventListener("click", backToLobby);
     $("inviteBtn").addEventListener("click", copyInvite);
     $("addFriendBtn").addEventListener("click", addFriendFromInput);
@@ -2724,21 +2835,27 @@
   var cloud = {
     online:false, uid:null, db:null, users:{}, myFriends:[],
     requestsIn:[], requestsOut:[], roomId:null, roomBets:[], chat:[],
-    unsubRoom:[], writePending:false, syncTimer:null, initialLoaded:false
+    unsubRoom:[], writePending:false, syncTimer:null, initialLoaded:false,
+    connMode:"connecting", lastUsersAt:0
   };
   function setConn(mode, note){
+    cloud.connMode = mode;
     var pill = $("connPill"), txt = $("connText");
     if(pill) pill.className = "conn-pill" + (mode === "online" ? " online" : mode === "offline" ? " offline" : "");
     if(txt) txt.textContent = mode === "online" ? "已連線" : mode === "offline" ? "離線模式" : "連線中…";
     var n = $("connNote");
     if(n && note) n.textContent = note;
+    updateRankingBadge();
+    if(state.view === "ranking") renderRanking();
   }
   function lastSeenMs(u){
     if(!u || !u.lastSeen) return 0;
     if(typeof u.lastSeen.toMillis === "function") return u.lastSeen.toMillis();
     return +u.lastSeen || 0;
   }
-  function isUserOnline(u){ return Date.now() - lastSeenMs(u) < 90000; }
+  function isUserOnline(u){
+    return !!u && u.online !== false && Date.now() - lastSeenMs(u) < 90000;
+  }
   function personOf(uid, u){
     return {id:uid, name:String(u.name || "玩家").slice(0,12),
       color:AVATAR_COLORS.indexOf(u.color) >= 0 ? u.color : AVATAR_COLORS[1],
@@ -2747,6 +2864,7 @@
       balance:Math.max(0, Math.floor(u.balance) || 0),
       net:Math.floor(u.net) || 0,
       online:isUserOnline(u), tableId:u.currentRoom || null,
+      lastSeen:lastSeenMs(u),
       code:u.code || "", real:true, winStreak:0, bet:null};
   }
   function realFriendPersons(){
@@ -2809,13 +2927,113 @@
     return out;
   }
   function realRankEntries(){
-    if(!cloud.online || !Object.keys(cloud.users).length) return null;
-    return Object.keys(cloud.users).map(function(uid){
+    if(!cloud.online) return null;
+    var entries = Object.keys(cloud.users).map(function(uid){
       var p = personOf(uid, cloud.users[uid]);
-      return {name:p.name, color:p.color, glyph:p.glyph, level:p.level,
+      return {id:uid, name:p.name, color:p.color, glyph:p.glyph, level:p.level,
               balance:p.balance, net:p.net, online:p.online,
-              tableId:p.tableId, me:uid === cloud.uid, real:true};
+              tableId:p.tableId, lastSeen:p.lastSeen,
+              me:uid === cloud.uid, real:true};
     });
+    // My own row uses the live local numbers (cloud sync is debounced),
+    // and appears even before my doc lands in the users snapshot.
+    var mine = null;
+    entries.forEach(function(e){ if(e.me) mine = e; });
+    if(profile){
+      if(!mine){
+        mine = {id:cloud.uid, me:true, real:true};
+        entries.push(mine);
+      }
+      mine.name = profile.name; mine.color = profile.color;
+      mine.glyph = profile.glyph; mine.level = myLevel();
+      mine.balance = state.balance; mine.net = state.cumulativeNet;
+      mine.online = true; mine.tableId = state.currentTableId || null;
+      mine.lastSeen = Date.now();
+    }
+    return entries;
+  }
+  function realOnlinePlayerCount(){
+    if(!cloud.online) return 0;
+    var n = 0, seenMe = false;
+    Object.keys(cloud.users).forEach(function(uid){
+      if(uid === cloud.uid) seenMe = true;
+      if(isUserOnline(cloud.users[uid])) n++;
+    });
+    if(!seenMe) n++; // I am online even before my doc lands in the snapshot
+    return n;
+  }
+  function updateRankingBadge(){
+    var badge = $("rankOnlineBadge");
+    if(!badge) return;
+    var text = cloud.online ? realOnlinePlayerCount() + " 線上"
+             : cloud.connMode === "offline" ? "離線" : "連線中";
+    if(badge.textContent !== text) badge.textContent = text;
+  }
+  function enterRanking(){
+    state.view = "ranking";
+    state.currentTableId = null;
+    cloudLeaveRoom();
+    $("lobbyView").hidden = true;
+    $("tableView").hidden = true;
+    $("friendsView").hidden = true;
+    $("rankingView").hidden = false;
+    renderRanking();
+    window.scrollTo(0, 0);
+  }
+  function renderRanking(){
+    var statsEl = $("rankingStats"), listEl = $("rankingList");
+    if(!statsEl || !listEl) return;
+    updateRankingBadge();
+    var entries = realRankEntries();
+    if(!entries){
+      setHtml($("rankingOnlineCount"), "");
+      setHtml(statsEl, "");
+      setHtml($("rankingNote"), "");
+      setHtml(listEl, '<div class="friends-empty">' +
+        (cloud.connMode === "offline"
+          ? "離線模式，無法載入線上玩家排名。<br>連上網路後，這裡會即時顯示所有真實玩家的名次、餘額與累計盈虧。"
+          : "正在連線，載入線上玩家排名…") + "</div>");
+      return;
+    }
+    var onlineEntries = entries.filter(function(e){ return e.online; });
+    var inRoom = onlineEntries.filter(function(e){ return e.tableId; }).length;
+    var onlineBalance = onlineEntries.reduce(function(sum, e){ return sum + e.balance; }, 0);
+    var shown = rankingOnlineOnly ? onlineEntries.slice() : entries.slice();
+    sortRankEntries(shown, rankingSort);
+    var myRank = 0;
+    shown.forEach(function(e, i){ if(e.me) myRank = i + 1; });
+    var sortLabel = rankingSort === "net" ? "依盈虧" : "依餘額";
+    setHtml($("rankingOnlineCount"),
+      "<b>" + onlineEntries.length + "</b> 位玩家線上 · 共 " + entries.length + " 位真實玩家");
+    setHtml(statsEl,
+      '<div class="rank-stat"><div class="rs-label">目前線上</div>' +
+        '<div class="rs-value green">' + onlineEntries.length + ' 人</div>' +
+        '<div class="rs-sub">總玩家 ' + entries.length + ' 人</div></div>' +
+      '<div class="rank-stat"><div class="rs-label">在牌間中</div>' +
+        '<div class="rs-value">' + inRoom + ' 人</div>' +
+        '<div class="rs-sub">在大廳 ' + (onlineEntries.length - inRoom) + ' 人</div></div>' +
+      '<div class="rank-stat"><div class="rs-label">我的名次</div>' +
+        '<div class="rs-value gold">' + (myRank ? "第 " + myRank + " 名" : "—") + "</div>" +
+        '<div class="rs-sub">' + sortLabel + (rankingOnlineOnly ? " · 只看線上" : " · 全部玩家") + "</div></div>" +
+      '<div class="rank-stat"><div class="rs-label">線上總餘額</div>' +
+        '<div class="rs-value gold">' + fmt(onlineBalance) + "</div>" +
+        '<div class="rs-sub">平均 ' +
+          fmt(onlineEntries.length ? Math.round(onlineBalance / onlineEntries.length) : 0) +
+        "</div></div>");
+    var updated = "";
+    if(cloud.lastUsersAt){
+      var d = new Date(cloud.lastUsersAt);
+      function pad(n){ return (n < 10 ? "0" : "") + n; }
+      updated = " · 最後更新 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+    setHtml($("rankingNote"),
+      "顯示 " + shown.length + " 人（" + (rankingOnlineOnly ? "只看線上玩家" : "全部真實玩家") +
+      "）· " + sortLabel + "排序 · 即時更新" + updated +
+      (Object.keys(cloud.users).length >= 300 ? " · 顯示最近活躍的 300 位玩家" : ""));
+    setHtml(listEl, shown.length ? shown.map(function(e, i){
+      return rankRowHtml(e, i, rankingSort);
+    }).join("") :
+      '<div class="friends-empty">目前沒有符合的玩家。</div>');
   }
   function renderOtherBets(t){
     ["player","tie","banker"].forEach(function(type){
@@ -3087,11 +3305,12 @@
   }
   function startCloudListeners(){
     var db = cloud.db;
-    db.collection("users").orderBy("lastSeen", "desc").limit(100)
+    db.collection("users").orderBy("lastSeen", "desc").limit(300)
       .onSnapshot(function(snap){
         var users = {};
         snap.docs.forEach(function(d){ users[d.id] = d.data(); });
         cloud.users = users;
+        cloud.lastUsersAt = Date.now();
         var me = users[cloud.uid];
         // Cloud balance is authoritative; adopt it when another device
         // changed it and we have nothing in flight or on the tables.
@@ -3102,7 +3321,9 @@
           saveState(); renderMoney(); renderMyHistory();
         }
         updateFriendBadge();
+        updateRankingBadge();
         if(state.view === "friends") renderFriends();
+        else if(state.view === "ranking") renderRanking();
         else if(state.view === "lobby") updateLobby(syncedNow());
         else if(state.view === "table" && currentTable()) renderTableFriends(currentTable());
       }, function(){});
@@ -3211,13 +3432,16 @@
       setConn("online", "已連線：真好友、同桌下注與聊天即時同步，餘額以雲端為準。");
       startCloudListeners();
       updateFriendBadge();
+      updateRankingBadge();
       if(state.view === "friends") renderFriends();
+      if(state.view === "ranking") renderRanking();
       if(state.currentTableId) cloudEnterRoom(state.currentTableId);
       return calibrateServerOffset();
     }).catch(function(){
       cloud.online = false;
       setConn("offline", "離線模式：連不上雲端，餘額與好友存在這台裝置，遊戲照常進行。");
       if(state.view === "friends") renderFriends();
+      if(state.view === "ranking") renderRanking();
       renderChat();
     });
   }
@@ -3254,8 +3478,10 @@
       }
     });
 
+    updateRankingBadge();
     if(state.view === "lobby") updateLobby(now);
     else if(state.view === "friends") renderFriends();
+    else if(state.view === "ranking") renderRanking();
     else if(viewed){
       updateTableDynamic(viewed, now);
       if(viewed.phase === "dealing"){
