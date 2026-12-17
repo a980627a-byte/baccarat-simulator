@@ -2856,6 +2856,25 @@
   function isUserOnline(u){
     return !!u && u.online !== false && Date.now() - lastSeenMs(u) < 90000;
   }
+  // A users doc is created automatically the first time any browser opens
+  // the game, so untouched default accounts (never renamed, never bet:
+  // name still "我"/"玩家", xp 0, net 0, balance still the starting
+  // amount, no friends) pile up from test visits and stray browsers.
+  // They are not real players yet: keep them out of the ranking, the
+  // online counts and the table presence. The moment someone renames
+  // themselves, settles a bet or adds a friend they count as real.
+  // My own row always counts, so I can see myself before my first bet.
+  function isRealPlayerDoc(uid, u){
+    if(uid === cloud.uid) return true;
+    if(!u) return false;
+    var name = String(u.name || "").trim();
+    if(name && name !== "我" && name !== "玩家") return true;
+    if((Math.floor(u.xp) || 0) > 0) return true;
+    if((Math.floor(u.net) || 0) !== 0) return true;
+    if(isFinite(u.balance) && Math.floor(u.balance) !== START_BALANCE) return true;
+    if(Array.isArray(u.friends) && u.friends.length) return true;
+    return false;
+  }
   function personOf(uid, u){
     return {id:uid, name:String(u.name || "玩家").slice(0,12),
       color:AVATAR_COLORS.indexOf(u.color) >= 0 ? u.color : AVATAR_COLORS[1],
@@ -2900,6 +2919,9 @@
       if(uid === cloud.uid || seen[uid]) return;
       var u = cloud.users[uid];
       if(!u || !isUserOnline(u) || u.currentRoom !== tableId) return;
+      // Untouched default accounts are not real table presence (a bettor
+      // still shows via the bets loop below). Friends I added always show.
+      if(forTable && !isRealPlayerDoc(uid, u)) return;
       seen[uid] = true;
       var p = personOf(uid, u);
       var b = bets[uid];
@@ -2928,7 +2950,9 @@
   }
   function realRankEntries(){
     if(!cloud.online) return null;
-    var entries = Object.keys(cloud.users).map(function(uid){
+    var entries = Object.keys(cloud.users)
+      .filter(function(uid){ return isRealPlayerDoc(uid, cloud.users[uid]); })
+      .map(function(uid){
       var p = personOf(uid, cloud.users[uid]);
       return {id:uid, name:p.name, color:p.color, glyph:p.glyph, level:p.level,
               balance:p.balance, net:p.net, online:p.online,
@@ -2957,7 +2981,7 @@
     var n = 0, seenMe = false;
     Object.keys(cloud.users).forEach(function(uid){
       if(uid === cloud.uid) seenMe = true;
-      if(isUserOnline(cloud.users[uid])) n++;
+      if(isRealPlayerDoc(uid, cloud.users[uid]) && isUserOnline(cloud.users[uid])) n++;
     });
     if(!seenMe) n++; // I am online even before my doc lands in the snapshot
     return n;
