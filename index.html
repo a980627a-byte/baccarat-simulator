@@ -607,10 +607,6 @@
     font-size:11px; font-weight:900; letter-spacing:.05em; padding:2px 8px; border-radius:99px;
     background:rgba(216,180,90,.18); color:var(--gold); border:1px solid rgba(216,180,90,.5);
   }
-  .streak-badge{
-    font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px;
-    background:rgba(201,59,59,.16); color:#e05a5a; border:1px solid rgba(201,59,59,.5);
-  }
   .friend-sub{color:var(--muted); font-size:13px; margin-top:3px; line-height:1.6; font-variant-numeric:tabular-nums}
   .friend-sub .where{color:var(--ink); font-weight:700}
   .friend-sub .betting-on{font-weight:900}
@@ -627,7 +623,6 @@
   }
   .small-btn.follow{background:linear-gradient(160deg,#2e9e62,#1c7a47); color:#fff; border-color:#17603a}
   .small-btn.danger{color:var(--lose)}
-  .small-btn.confirm-del{background:#c93b3b; color:#fff; border-color:#9c2424}
   .friends-empty{padding:26px 10px; text-align:center; color:var(--muted); line-height:1.75; font-size:14.5px}
   .section-label{font-size:13px; font-weight:900; letter-spacing:.1em; color:var(--muted); margin:16px 2px 8px}
   .rank-sort{display:flex; gap:6px; padding:12px 0 4px}
@@ -679,9 +674,7 @@
   .conn-pill.online .cdot{background:#35d07f;animation:pulse 1.6s infinite}
   .conn-pill.offline{color:#e0a458;border-color:rgba(224,164,88,.6)}
   .conn-pill.offline .cdot{background:#e0a458}
-  .real-badge,.sim-badge{font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px}
-  .real-badge{background:rgba(53,208,127,.16);color:#35d07f;border:1px solid rgba(53,208,127,.55)}
-  .sim-badge{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .real-badge{font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px;background:rgba(53,208,127,.16);color:#35d07f;border:1px solid rgba(53,208,127,.55)}
   .other-bets{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:0;margin-top:2px}
   .other-bet{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:2px 8px 2px 3px;font-size:11.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .other-bet .mini-avatar{width:18px;height:18px;font-size:10px}
@@ -695,7 +688,7 @@
   .chat-row{display:flex;gap:8px}
   .chat-row input{flex:1 1 auto;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:15px;padding:0 14px}
   .chat-row input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .sim-toggle-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px;color:var(--muted);font-size:13.5px;font-weight:700}
+  .conn-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px;color:var(--muted);font-size:13.5px;font-weight:700}
 
   /* ---------- overlay / toast ---------- */
   .overlay{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(6,10,8,.72); padding:20px}
@@ -829,7 +822,7 @@
           大廳上方可以搜尋牌間或荷官名字，也可以只看下注中、連莊、連閒的桌。
           餘額所有牌間共用，可以同時在多間下注，結算時會跳出通知。
           上方「好友」可以看真好友在哪一間牌桌、跟隨進桌一起下注，同一桌的真人下注和聊天都會即時同步，所有人看到同一局同一副牌；還有真玩家排行榜和好友動態；
-          大廳牌卡上的小頭像就是正在那間玩的好友。
+          大廳牌卡上的小頭像就是正在那間玩的真好友。
         </p>
       </section>
     </div>
@@ -897,7 +890,7 @@
     <section class="invite-card" aria-label="邀請朋友">
       <div class="invite-text">
         <h2>邀請朋友一起玩</h2>
-        <p>複製邀請訊息傳給朋友，點開網址就能進大廳挑牌間一起玩。把你的好友碼 <b id="inviteCodeText"></b> 告訴朋友，他在下方輸入就能送好友邀請給你；你也可以輸入朋友的好友碼加他。標示「模擬」的是本機模擬好友，可以在下方開關顯示。</p>
+        <p>複製邀請訊息傳給朋友，點開網址就能進大廳挑牌間一起玩。把你的好友碼 <b id="inviteCodeText"></b> 告訴朋友，他在下方輸入就能送好友邀請給你；你也可以輸入朋友的好友碼加他。</p>
       </div>
       <button class="btn primary" id="inviteBtn" type="button">複製邀請連結</button>
     </section>
@@ -909,14 +902,9 @@
       <button class="btn primary" id="addFriendBtn" type="button" style="min-height:44px">新增好友</button>
     </div>
 
-    <div class="sim-toggle-row">
+    <div class="conn-row">
       <span id="connNote">正在連線…</span>
-      <button class="small-btn" id="simToggleBtn" type="button">模擬好友：顯示</button>
     </div>
-    <section class="friend-panel" id="realFriendsPanel" aria-label="真好友" style="margin-bottom:12px">
-      <div id="requestList"></div>
-      <div id="realFriendList"></div>
-    </section>
 
     <div class="friend-tabs" role="group" aria-label="好友頁籤">
       <button class="friend-tab active" type="button" data-ftab="list">好友列表</button>
@@ -925,11 +913,8 @@
     </div>
 
     <section class="friend-panel" id="friendListPanel" aria-label="好友列表">
-      <div id="friendList"></div>
-      <div id="candidateWrap">
-        <div class="section-label">推薦模擬好友</div>
-        <div id="candidateList"></div>
-      </div>
+      <div id="requestList"></div>
+      <div id="realFriendList"></div>
     </section>
 
     <section class="friend-panel" id="friendRankPanel" aria-label="好友排行榜" hidden>
@@ -1563,7 +1548,14 @@
   }
   function buildRoadBoard(history, cellPx, minCols){
     var big = computeBigRoad(history);
-    var cols = Math.max(minCols, big.maxCol + 1, history.length);
+    // Board width follows the big road's columns. It must NOT stretch to
+    // history.length: the big road packs streaks into far fewer columns
+    // than rounds, so a history-wide board leaves the right half of the
+    // big road blank — and auto-scroll to the latest end lands on that
+    // blank grid. The bead strip below shows the most recent `cols`
+    // results, right-aligned so the latest bead sits under the latest
+    // big-road column.
+    var cols = Math.max(minCols, big.maxCol + 1);
     var latestIdx = history.length - 1;
     var board = document.createElement("div");
     board.className = "road-board";
@@ -1608,13 +1600,16 @@
     beadEl.className = "road-bead";
     beadEl.style.width = (cols * cellPx) + "px";
     beadEl.style.height = cellPx + "px";
-    history.forEach(function(h, i){
+    var beadHistory = history.slice(-cols);
+    var beadStartCol = cols - beadHistory.length;
+    beadHistory.forEach(function(h, i){
+      var idx = history.length - beadHistory.length + i;
       var cellEl = document.createElement("span");
       cellEl.className = "bead-cell";
-      cellEl.style.left = (i * cellPx) + "px";
+      cellEl.style.left = ((beadStartCol + i) * cellPx) + "px";
       cellEl.style.top = "0px";
       var bead = document.createElement("span");
-      bead.className = "bead " + h.winner + (i === latestIdx ? " latest" : "");
+      bead.className = "bead " + h.winner + (idx === latestIdx ? " latest" : "");
       bead.textContent = SHORT[h.winner];
       bead.title = "第 " + h.round + " 局 " + NAMES[h.winner] +
         "（閒 " + h.p + " : 莊 " + h.b + "）";
@@ -1782,8 +1777,14 @@
     var visible = 0;
     state.tables.forEach(function(t){
       var show = matchesLobbyFilter(t);
+      var wasHidden = t.els && t.els.card.hidden;
       if(t.els) t.els.card.hidden = !show;
-      if(show){ visible++; updateLobbyCard(t, now); }
+      if(show){
+        visible++; updateLobbyCard(t, now);
+        // A card unhidden by search/filter may have lost its road scroll
+        // spot while display:none; put it back on the latest column.
+        if(wasHidden && t.els.road) t.els.road.scrollLeft = t.els.road.scrollWidth;
+      }
     });
     var countText = "顯示 " + visible + " / " + state.tables.length + " 間";
     var countEl = $("lobbyCount");
@@ -2388,7 +2389,6 @@
     state.cumulativeNet = 0;
     state.myHistory = [];
     state.brokeShown = false;
-    clearFriendBets();
     saveState();
     if(typeof cloudSyncProfile === "function") cloudSyncProfile();
     renderMoney(); renderMyHistory();
@@ -2409,34 +2409,27 @@
     if(state.sound) sndChip();
   });
 
-  /* ---------------- friends (simulated players, this device) ----------------
-     Friends live at the tables like other players: they move between
-     rooms, bet during the countdown and settle with the real result of
-     that round, so their balances, streaks and the leaderboard keep
-     moving. The friend list, candidates, feed and my profile persist
-     in localStorage; a friend's unsettled stake is folded back into
-     their saved balance, so a refresh never eats their chips either. */
+  /* ---------------- friends (real players via Firebase) ----------------
+     Only real, connected players appear here: friend requests, online
+     presence, the leaderboard, table avatars and the activity feed all
+     come from the cloud section below. This block keeps my own profile
+     (name, avatar, friend code, xp) and the feed of real friend events
+     in localStorage; the profile is also synced to the cloud. */
   var FRIENDS_KEY = "baccarat-simulator:friends:v1";
   var INVITE_URL = "https://a980627a-byte.github.io/baccarat-simulator/";
   var AVATAR_COLORS = ["#c93b3b","#2f6fd0","#2e9e62","#8a5fc0","#d06a2f","#1d9e8a","#d6336c","#c39a35"];
   var GLYPH_CHOICES = ["", "♠", "♥", "♦", "♣", "★"];
   var profile = null;      // {name, color, glyph, code, xp}
-  var friends = [];        // {id,name,color,glyph,level,xp,balance,net,online,tableId,unit,fav,code,winStreak,bet,decidedKey}
-  var candidates = [];     // recommended players not yet added
-  var friendFeed = [];     // {at, text, kind: win|lose|sys|""}
+  var friendFeed = [];     // real friend events {at, text, kind: win|lose|sys|""}
   var friendsDirty = false;
   var friendTab = "list";
   var rankSort = "balance";
   var friendQuery = "";
-  var pendingDeleteId = null;
-  var pendingDeleteTimer = null;
-  var lastFriendsSaveAt = 0;
 
   function esc(s){
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
                     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
   function glyphOf(p){ return p.glyph || (p.name ? p.name.charAt(0).toUpperCase() : "?"); }
   function myLevel(){ return 1 + Math.floor((profile ? profile.xp : 0) / 12); }
   function genCode(){
@@ -2444,13 +2437,8 @@
     for(var i=0;i<4;i++) code += letters.charAt(Math.floor(Math.random()*letters.length));
     return code + "-" + (1000 + Math.floor(Math.random()*9000));
   }
-  function randomTableId(){ return pick(TABLE_CONFIGS).id; }
-  function onlineFriends(){ return friends.filter(function(f){ return f.online; }); }
   function friendsAt(tableId, forTable){
-    var sim = (typeof simFriendsShown === "function" && !simFriendsShown()) ? [] :
-      friends.filter(function(f){ return f.online && f.tableId === tableId; });
-    var real = (typeof realPlayersAt === "function") ? realPlayersAt(tableId, forTable) : [];
-    return real.concat(sim);
+    return (typeof realPlayersAt === "function") ? realPlayersAt(tableId, forTable) : [];
   }
   function addFeed(text, kind){
     friendFeed.unshift({at:Date.now(), text:text, kind:kind || ""});
@@ -2465,277 +2453,52 @@
   function setHtml(el, html){
     if(el && el._sig !== html){ el._sig = html; el.innerHTML = html; }
   }
-
-  function seedFriend(id, name, colorIdx, level, balance, net, unit, fav, tableId, online, code){
-    return {id:id, name:name, color:AVATAR_COLORS[colorIdx % AVATAR_COLORS.length], glyph:"",
-      level:level, xp:0, balance:balance, net:net, unit:unit, fav:fav,
-      tableId:tableId, online:online, code:code, winStreak:0, bet:null, decidedKey:""};
-  }
-  function seedFriendsData(){
-    profile = {name:"我", color:AVATAR_COLORS[7], glyph:"", code:genCode(),
-               xp:state.myHistory.length};
-    friends = [
-      seedFriend("f1","阿哲",0,18,45200,12800,1000,"banker","vip",true,"AZHE-6608"),
-      seedFriend("f2","小宇",1,7,8600,-1400,300,"player","classic",true,"XIAO-2210"),
-      seedFriend("f3","Mika",6,22,86400,31200,2000,"banker","royal",true,"MIKA-9042"),
-      seedFriend("f4","阿凱",4,5,3200,-6800,100,"player","fast",true,"AKAI-3371"),
-      seedFriend("f5","婷婷",3,11,21300,5300,500,"player","lucky",true,"TING-5188"),
-      seedFriend("f6","大雄",2,9,12750,950,500,"banker","gold",true,"DAXI-7730"),
-      seedFriend("f7","Jessie",5,15,38900,16400,1000,"player","diamond",true,"JESS-4465"),
-      seedFriend("f8","老王",7,26,62100,9800,2000,"banker","star",true,"LAOW-8899"),
-      seedFriend("f9","阿翔",1,3,5400,-4600,100,"player","rookie",false,"AXIA-1024"),
-      seedFriend("f10","Nana",6,13,19800,7200,500,"banker","pearl",false,"NANA-5560")
-    ];
-    candidates = [
-      seedFriend("c1","Kevin",1,12,26400,4400,500,"banker",null,true,"KEVN-7315"),
-      seedFriend("c2","怡安",6,8,11200,1200,300,"player",null,true,"YIAN-2048"),
-      seedFriend("c3","阿豪",0,19,51700,18900,1000,"banker",null,true,"AHAO-5566"),
-      seedFriend("c4","Luna",3,16,33400,9100,1000,"player",null,true,"LUNA-9012"),
-      seedFriend("c5","小安",2,4,6900,-3100,100,"player",null,true,"XIAN-3380"),
-      seedFriend("c6","Coco",4,10,17600,2600,300,"tie",null,true,"COCO-6641"),
-      seedFriend("c7","阿明",5,6,9800,-200,200,"banker",null,true,"AMIN-1274"),
-      seedFriend("c8","小潔",7,14,24100,6800,500,"player",null,true,"XJIE-8450")
-    ];
-    var now = Date.now();
-    friendFeed = [
-      {at:now-4*60000, text:"Mika 在皇家廳下注莊 10,000，贏了 +9,500", kind:"win"},
-      {at:now-11*60000, text:"阿哲 已經連勝 4 把，正在 VIP 廳乘勝追擊", kind:"win"},
-      {at:now-19*60000, text:"Jessie 換到鑽石廳，荷官欣怡剛開出一條連閒", kind:"sys"},
-      {at:now-27*60000, text:"阿凱 在快速廳押中和局，贏了 +1,600", kind:"win"},
-      {at:now-38*60000, text:"老王 進了星光廳，一坐下就下注莊 5,000", kind:""}
-    ];
-  }
-  function serializeFriend(f){
-    return {id:f.id, name:f.name, color:f.color, glyph:f.glyph, level:f.level, xp:f.xp,
-      balance:f.balance + (f.bet ? f.bet.amount : 0), net:f.net, unit:f.unit, fav:f.fav,
-      tableId:f.tableId, online:f.online, code:f.code, winStreak:f.winStreak};
-  }
   function saveFriends(){
     try{
       localStorage.setItem(FRIENDS_KEY, JSON.stringify({
         profile:profile,
-        friends:friends.map(serializeFriend),
-        candidates:candidates.map(serializeFriend),
         feed:friendFeed.slice(0, 40)
       }));
-    }catch(e){ /* storage unavailable: friends live in memory this session */ }
+    }catch(e){ /* storage unavailable: profile lives in memory this session */ }
     friendsDirty = false;
-    lastFriendsSaveAt = Date.now();
-  }
-  function validPerson(p){
-    return p && typeof p.name === "string" && p.name && isFinite(p.balance) && isFinite(p.net);
-  }
-  function revivePerson(p){
-    var tableOk = TABLE_CONFIGS.some(function(c){ return c.id === p.tableId; });
-    return {id:String(p.id || ("f" + Math.random().toString(36).slice(2, 9))),
-      name:p.name.slice(0, 12),
-      color:AVATAR_COLORS.indexOf(p.color) >= 0 ? p.color : pick(AVATAR_COLORS),
-      glyph:typeof p.glyph === "string" ? p.glyph.slice(0, 2) : "",
-      level:Math.max(1, Math.floor(p.level) || 1), xp:Math.max(0, Math.floor(p.xp) || 0),
-      balance:Math.max(0, Math.floor(p.balance)), net:Math.floor(p.net),
-      unit:[100,200,300,500,1000,2000].indexOf(p.unit) >= 0 ? p.unit : 300,
-      fav:["player","banker","tie"].indexOf(p.fav) >= 0 ? p.fav : "banker",
-      tableId:tableOk ? p.tableId : (p.tableId ? randomTableId() : null),
-      online:!!p.online, code:typeof p.code === "string" ? p.code : genCode(),
-      winStreak:Math.max(0, Math.floor(p.winStreak) || 0), bet:null, decidedKey:""};
   }
   function loadFriendsData(){
     try{
       var raw = localStorage.getItem(FRIENDS_KEY);
       if(!raw) return false;
       var data = JSON.parse(raw);
-      if(!data || !data.profile || typeof data.profile.name !== "string" ||
-         !Array.isArray(data.friends)) return false;
+      if(!data || !data.profile || typeof data.profile.name !== "string") return false;
       profile = {name:data.profile.name.slice(0, 12) || "我",
         color:AVATAR_COLORS.indexOf(data.profile.color) >= 0 ? data.profile.color : AVATAR_COLORS[7],
         glyph:typeof data.profile.glyph === "string" ? data.profile.glyph.slice(0, 2) : "",
         code:typeof data.profile.code === "string" ? data.profile.code : genCode(),
         xp:Math.max(0, Math.floor(data.profile.xp) || 0)};
-      friends = data.friends.filter(validPerson).map(revivePerson);
-      candidates = Array.isArray(data.candidates)
-        ? data.candidates.filter(validPerson).map(revivePerson) : [];
-      friendFeed = Array.isArray(data.feed) ? data.feed.filter(function(e){
+      // Older saves also held simulated friends and their feed events;
+      // drop that feed so only real friend events ever show.
+      var legacy = Array.isArray(data.friends) || Array.isArray(data.candidates);
+      friendFeed = (!legacy && Array.isArray(data.feed)) ? data.feed.filter(function(e){
         return e && typeof e.text === "string" && isFinite(e.at);
       }).slice(0, 40) : [];
+      if(legacy) saveFriends(); // purge the simulated data from storage
       return true;
     }catch(e){ return false; }
   }
-
-  /* ----- simulated friends at the tables ----- */
-  function placeFriendBet(f, t){
-    var mult = pick([1,1,1,2,2,3,5]);
-    var amount = f.unit * mult;
-    if(amount < t.minBet) amount = t.minBet;
-    var cap = Math.floor(f.balance * 0.6 / 100) * 100;
-    if(amount > cap) amount = cap;
-    if(amount < t.minBet) return;
-    var r = Math.random(), type;
-    if(r < 0.52) type = f.fav;
-    else if(r < 0.9) type = f.fav === "banker" ? "player" : "banker";
-    else type = "tie";
-    if(type === "tie" && f.fav !== "tie")
-      amount = Math.max(t.minBet, Math.round(amount / 5 / 100) * 100);
-    if(amount > f.balance) return;
-    f.balance -= amount;
-    f.bet = {tableId:t.id, round:t.round, type:type, amount:amount};
-    if(amount >= 5000)
-      addFeed(f.name + " 在" + t.name + "下注" + SHORT[type] + " " + fmt(amount), "");
-    friendsDirty = true;
-  }
-  function settleFriendBet(f, winner){
-    var bet = f.bet, t = tableById(bet.tableId);
-    var returns = 0;
-    if(winner === "tie" && bet.type !== "tie") returns = bet.amount;
-    else if(bet.type === winner){
-      var profit = bet.type === "banker" ? Math.floor(bet.amount * 0.95)
-                 : (bet.type === "tie" ? bet.amount * 8 : bet.amount);
-      returns = bet.amount + profit;
-    }
-    var net = returns - bet.amount;
-    f.balance += returns;
-    f.net += net;
-    f.bet = null;
-    f.xp++;
-    if(f.xp % 10 === 0){
-      f.level++;
-      addFeed(f.name + " 升級了，現在是 Lv." + f.level, "sys");
-    }
-    if(net > 0) f.winStreak++; else if(net < 0) f.winStreak = 0;
-    var where = t ? t.name : "牌間";
-    if(bet.type === "tie" && winner === "tie")
-      addFeed(f.name + " 在" + where + "押中和局，贏了 " + signed(net), "win");
-    else if(net >= 5000)
-      addFeed(f.name + " 在" + where + "下注" + SHORT[bet.type] + " " + fmt(bet.amount) +
-              "，贏了 " + signed(net), "win");
-    else if(net <= -5000)
-      addFeed(f.name + " 在" + where + "下注" + SHORT[bet.type] + " " + fmt(bet.amount) +
-              "，輸了 " + fmt(-net), "lose");
-    if(net > 0 && (f.winStreak === 3 || f.winStreak === 5 || f.winStreak === 8))
-      addFeed(f.name + " 已經連勝 " + f.winStreak + " 把，正在" + where + "乘勝追擊", "win");
-    friendsDirty = true;
-  }
-  function clearFriendBets(){
-    friends.forEach(function(f){
-      if(f.bet){ f.balance += f.bet.amount; f.bet = null; }
-      f.decidedKey = "";
-    });
-    friendsDirty = true;
-  }
-  function simFriends(){
-    var now = Date.now();
-    friends.forEach(function(f){
-      if(f.bet){
-        var bt = tableById(f.bet.tableId);
-        var entry = null;
-        if(bt) for(var i = bt.history.length - 1; i >= 0; i--)
-          if(bt.history[i].round === f.bet.round){ entry = bt.history[i]; break; }
-        if(entry) settleFriendBet(f, entry.winner);
-        else if(!bt || bt.round > f.bet.round + 1){ // table was reset under the bet
-          f.balance += f.bet.amount; f.bet = null; friendsDirty = true;
-        }
-        return;
-      }
-      if(!f.online){
-        if(Math.random() < 0.012){
-          f.online = true;
-          f.tableId = randomTableId();
-          var t0 = tableById(f.tableId);
-          addFeed(f.name + " 上線了，進了" + (t0 ? t0.name : "大廳"), "sys");
-          friendsDirty = true;
-        }
-        return;
-      }
-      if(f.balance < 100){
-        f.balance += 10000;
-        addFeed(f.name + " 籌碼見底，補充了 10,000 重新上桌", "sys");
-        friendsDirty = true;
-      }
-      var t = f.tableId ? tableById(f.tableId) : null;
-      if(!t){ f.tableId = randomTableId(); t = tableById(f.tableId); friendsDirty = true; }
-      if(t && t.phase === "betting"){
-        var key = t.id + ":" + t.round;
-        if(f.decidedKey !== key && t.phaseEndsAt - now > 1500){
-          f.decidedKey = key;
-          if(f.balance >= t.minBet && Math.random() < 0.85) placeFriendBet(f, t);
-          else if(f.balance < t.minBet && Math.random() < 0.5){
-            f.tableId = pick(["classic","rookie","fast","lucky"]);
-            friendsDirty = true;
-          }
-        }
-      }
-      if(!f.bet && Math.random() < 0.005){
-        if(Math.random() < 0.18){
-          f.online = false;
-          addFeed(f.name + " 下線了", "sys");
-        } else {
-          f.tableId = randomTableId();
-          var nt = tableById(f.tableId);
-          if(Math.random() < 0.35)
-            addFeed(f.name + " 換到" + (nt ? nt.name : "另一間牌間") + "繼續玩", "sys");
-        }
-        friendsDirty = true;
-      }
-    });
-    updateFriendBadge();
-    if(friendsDirty && now - lastFriendsSaveAt > 3000) saveFriends();
-  }
   function updateFriendBadge(){
-    var n = ((typeof simFriendsShown === "function" && !simFriendsShown()) ? 0 : onlineFriends().length) +
-            ((typeof realOnlineFriendCount === "function") ? realOnlineFriendCount() : 0);
+    var n = (typeof realOnlineFriendCount === "function") ? realOnlineFriendCount() : 0;
     var badge = $("friendOnlineBadge");
     var text = n + " 線上";
     if(badge && badge.textContent !== text) badge.textContent = text;
   }
 
   /* ----- friends view rendering ----- */
-  function friendStatusHtml(f){
-    if(!f.online) return "離線";
-    var t = f.tableId ? tableById(f.tableId) : null;
-    if(!t) return "在大廳閒逛";
-    var s = '在<span class="where">' + esc(t.name) + "</span>";
-    if(f.bet) s += ' · <span class="betting-on ' + f.bet.type + '">下注' +
-                    SHORT[f.bet.type] + " " + fmt(f.bet.amount) + "</span>";
-    else s += " · " + (t.phase === "betting" ? "下注中" :
-                       t.phase === "dealing" ? "發牌中" : "結算中");
-    return s;
-  }
   function netHtml(net){
     return '<span class="net ' + (net > 0 ? "pos" : net < 0 ? "neg" : "zero") + '">' +
            signed(net) + "</span>";
   }
-  function friendRowHtml(f){
-    var deleting = pendingDeleteId === f.id;
-    return '<div class="friend-row">' + avatarHtml(f, "", true) +
-      '<div class="friend-info"><div class="friend-name">' + esc(f.name) +
-        '<span class="sim-badge">模擬</span>' +
-        '<span class="lv-badge">Lv.' + f.level + "</span>" +
-        (f.winStreak >= 3 ? '<span class="streak-badge">連勝 ' + f.winStreak + "</span>" : "") +
-      '</div><div class="friend-sub">' + friendStatusHtml(f) + "</div></div>" +
-      '<div class="friend-money"><div class="bal">' + fmt(f.balance) + "</div>" +
-        '<div class="net">盈虧 ' + netHtml(f.net) + "</div></div>" +
-      '<div class="friend-actions">' +
-        '<button class="small-btn follow" type="button" data-act="follow" data-id="' + f.id + '"' +
-          (f.online && f.tableId ? "" : " disabled") + ">跟隨進桌</button>" +
-        '<button class="small-btn ' + (deleting ? "confirm-del" : "danger") +
-          '" type="button" data-act="delete" data-id="' + f.id + '">' +
-          (deleting ? "確定刪除？" : "刪除") + "</button>" +
-      "</div></div>";
-  }
-  function candidateRowHtml(c){
-    return '<div class="friend-row">' + avatarHtml(c, "", true) +
-      '<div class="friend-info"><div class="friend-name">' + esc(c.name) +
-        '<span class="sim-badge">模擬</span>' +
-        '<span class="lv-badge">Lv.' + c.level + "</span></div>" +
-        '<div class="friend-sub">模擬邀請碼 ' + esc(c.code) + " · 餘額 " + fmt(c.balance) +
-        " · 盈虧 " + netHtml(c.net) + "</div></div>" +
-      '<div class="friend-actions">' +
-        '<button class="small-btn follow" type="button" data-act="add" data-id="' + c.id +
-        '">加好友</button></div></div>';
-  }
   function matchesQuery(p){
     if(!friendQuery) return true;
     return p.name.toLowerCase().indexOf(friendQuery) >= 0 ||
-           p.code.toLowerCase().indexOf(friendQuery) >= 0;
+           (p.code || "").toLowerCase().indexOf(friendQuery) >= 0;
   }
   function renderProfile(){
     var av = $("myAvatar");
@@ -2755,50 +2518,18 @@
   }
   function renderFriends(){
     if(!profile) return;
-    var showSim = !(typeof simFriendsShown === "function") || simFriendsShown();
     var realOnline = (typeof realOnlineFriendCount === "function") ? realOnlineFriendCount() : 0;
     var realTotal = (typeof realFriendTotal === "function") ? realFriendTotal() : 0;
-    var online = realOnline + (showSim ? onlineFriends().length : 0);
-    var countHtml = "<b>" + online + "</b> 位好友線上 · 真好友 " + realTotal + " 位" +
-      (showSim ? " · 模擬好友 " + friends.length + " 位" : "");
-    setHtml($("friendOnlineCount"), countHtml);
+    setHtml($("friendOnlineCount"),
+      "<b>" + realOnline + "</b> 位真好友線上 · 真好友 " + realTotal + " 位");
     renderProfile();
     if(typeof renderRealFriends === "function") renderRealFriends();
 
-    var list = friends.filter(matchesQuery).slice().sort(function(a, b){
-      if(a.online !== b.online) return a.online ? -1 : 1;
-      return b.balance - a.balance;
-    });
-    setHtml($("friendList"), !showSim
-      ? '<div class="friends-empty">模擬好友已隱藏，只顯示上方真好友。<br>按「模擬好友：隱藏」可以切回顯示。</div>'
-      : (list.length ? list.map(friendRowHtml).join("") :
-      '<div class="friends-empty">' + (friendQuery
-        ? "找不到符合的模擬好友。<br>輸入真朋友的好友碼按「新增好友」，就能送邀請給他。"
-        : "還沒有模擬好友。<br>從下方推薦模擬好友挑一位，或輸入真朋友的好友碼加真好友。") + "</div>"));
-
-    var cands = showSim ? candidates.filter(matchesQuery) : [];
-    $("candidateWrap").hidden = cands.length === 0;
-    setHtml($("candidateList"), cands.map(candidateRowHtml).join(""));
-
-    var entries = [];
-    var realEntries = (typeof realRankEntries === "function") ? realRankEntries() : null;
-    if(realEntries){
-      entries = realEntries; // real players from the cloud (includes me)
-    } else {
-      entries.push({name:profile.name, color:profile.color, glyph:profile.glyph,
-        level:myLevel(), balance:state.balance, net:state.cumulativeNet,
-        online:true, tableId:state.currentTableId, me:true});
-    }
-    if(showSim){
-      friends.forEach(function(f){
-        entries.push({name:f.name, color:f.color, glyph:f.glyph, level:f.level,
-                balance:f.balance, net:f.net, online:f.online, tableId:f.tableId, me:false, sim:true});
-      });
-    }
+    var entries = (typeof realRankEntries === "function" && realRankEntries()) || [];
     entries.sort(function(a, b){
       return rankSort === "net" ? b.net - a.net : b.balance - a.balance;
     });
-    setHtml($("rankList"), entries.map(function(e, i){
+    setHtml($("rankList"), entries.length ? entries.map(function(e, i){
       var t = e.tableId ? tableById(e.tableId) : null;
       var where = e.me ? (t ? "在" + t.name : "在大廳") :
                   (!e.online ? "離線" : (t ? "在" + t.name : "在大廳"));
@@ -2810,19 +2541,21 @@
         avatarHtml(e, "small", true) +
         '<div class="friend-info"><div class="friend-name">' + esc(e.name) +
           (e.me ? "（我）" : "") +
-          (e.sim ? '<span class="sim-badge">模擬</span>' : '<span class="real-badge">真人</span>') +
+          '<span class="real-badge">真人</span>' +
           '<span class="lv-badge">Lv.' + e.level + "</span></div>" +
           '<div class="friend-sub">' + where + "</div></div>" +
         '<div class="friend-money"><div>' + main + '</div><div class="net">' + sub +
         "</div></div></div>";
-    }).join(""));
+    }).join("") :
+      '<div class="friends-empty">排行榜只有真玩家，連線後就會顯示。<br>' +
+      '複製上方邀請連結傳給朋友，邀他們一起上榜。</div>');
 
     setHtml($("feedList"), friendFeed.length ? friendFeed.map(function(e){
       var d = new Date(e.at);
       function pad(n){ return (n < 10 ? "0" : "") + n; }
       return "<li><time>" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + "</time>" +
         '<span class="feed-dot ' + esc(e.kind) + '"></span><span>' + esc(e.text) + "</span></li>";
-    }).join("") : '<li><span>還沒有好友動態，等好友贏了大注就會出現在這裡。</span></li>');
+    }).join("") : '<li><span>還沒有好友動態。加了真好友之後，成為好友等事件會出現在這裡。</span></li>');
   }
   function renderLobbyFriends(t){
     if(!t.els || !t.els.friends) return;
@@ -2835,7 +2568,7 @@
       t._friendsSig = html;
       t.els.friends.innerHTML = html;
       t.els.friends.title = here.length
-        ? "同桌玩家：" + here.map(function(f){ return f.name + (f.real ? "（真人）" : "（模擬）"); }).join("、") : "";
+        ? "同桌真好友：" + here.map(function(f){ return f.name; }).join("、") : "";
     }
   }
   function renderTableFriends(t){
@@ -2847,12 +2580,9 @@
     setHtml(el, '<span class="tf-label">同桌玩家</span>' + here.map(function(f){
       var betHtml = f.betText
         ? ' <span class="tf-bet ' + (f.betType || "") + '">' + esc(f.betText) + "</span>"
-        : (f.bet ? ' <span class="tf-bet ' + f.bet.type + '">下注' + SHORT[f.bet.type] +
-                 " " + fmt(f.bet.amount) + "</span>"
-               : ' <span style="color:var(--muted);font-weight:400">觀戰中</span>');
+        : ' <span style="color:var(--muted);font-weight:400">觀戰中</span>';
       return '<span class="tf-friend"><span class="mini-avatar" style="background:' + f.color +
-        '">' + esc(glyphOf(f)) + "</span>" + esc(f.name) +
-        (f.real ? "" : '<span class="sim-badge">模擬</span>') + betHtml +
+        '">' + esc(glyphOf(f)) + "</span>" + esc(f.name) + betHtml +
         "</span>";
     }).join(""));
   }
@@ -2869,63 +2599,6 @@
     if(document.activeElement !== input) input.value = profile.name;
     renderFriends();
     window.scrollTo(0, 0);
-  }
-  function becomeFriend(f){
-    f.online = true;
-    f.tableId = randomTableId();
-    f.bet = null; f.decidedKey = "";
-    friends.push(f);
-    var t = tableById(f.tableId);
-    addFeed("你和 " + f.name + " 成為好友，他正在" + (t ? t.name : "大廳") + "玩", "sys");
-    saveFriends();
-    renderFriends();
-    updateFriendBadge();
-    toast("已加入好友 " + f.name + "，他正在" + (t ? t.name : "大廳"));
-  }
-  function addSimFriendFromInput(){
-    var input = $("friendSearch");
-    var v = input.value.trim();
-    if(!v){ toast("先輸入好友的暱稱或邀請碼。"); input.focus(); return; }
-    var upper = v.toUpperCase();
-    if(upper === profile.code || v === profile.name){
-      toast("這是你自己的" + (v === profile.name ? "暱稱" : "邀請碼") + "，傳給朋友讓他加你吧。");
-      return;
-    }
-    var existing = friends.filter(function(f){
-      return f.name.toLowerCase() === v.toLowerCase() || f.code === upper;
-    })[0];
-    if(existing){ toast(existing.name + " 已經是你的好友了。"); return; }
-    var cand = candidates.filter(function(c){
-      return c.name.toLowerCase() === v.toLowerCase() || c.code === upper;
-    })[0];
-    input.value = ""; friendQuery = "";
-    if(cand){
-      candidates = candidates.filter(function(c){ return c !== cand; });
-      becomeFriend(cand);
-      return;
-    }
-    var isCode = /^[A-Za-z]{2,}-?\d{3,}$/.test(v);
-    var namePool = ["小傑","阿文","美琪","子豪","佳玲","阿宏","曉萱","建宏","小雯","阿廷"];
-    var name = isCode ? pick(namePool.filter(function(n){
-      return !friends.some(function(f){ return f.name === n; });
-    }).concat(["新朋友"])) : v.slice(0, 12);
-    var balance = 5000 + Math.floor(Math.random() * 350) * 100;
-    becomeFriend({id:"f" + Date.now().toString(36) + Math.floor(Math.random() * 999),
-      name:name, color:pick(AVATAR_COLORS), glyph:"",
-      level:1 + Math.floor(Math.random() * 15), xp:0,
-      balance:balance, net:balance - 10000 + Math.floor(Math.random() * 41 - 20) * 100,
-      unit:pick([100,300,500,1000]), fav:pick(["banker","player","banker","player","tie"]),
-      tableId:null, online:true, code:isCode ? upper : genCode(),
-      winStreak:0, bet:null, decidedKey:""});
-  }
-  function deleteFriend(id){
-    var f = friends.filter(function(x){ return x.id === id; })[0];
-    friends = friends.filter(function(x){ return x.id !== id; });
-    pendingDeleteId = null;
-    saveFriends();
-    renderFriends();
-    updateFriendBadge();
-    if(f) toast("已刪除好友 " + f.name);
   }
   function copyInvite(){
     var text = "來玩百家樂模擬遊戲，12 間牌桌即時開牌，還能看好友在哪一桌跟隨下注！\n" +
@@ -2957,7 +2630,12 @@
   }
 
   function initFriends(){
-    if(!loadFriendsData()){ seedFriendsData(); saveFriends(); }
+    if(!loadFriendsData()){
+      profile = {name:"我", color:AVATAR_COLORS[7], glyph:"", code:genCode(),
+                 xp:state.myHistory.length};
+      friendFeed = [];
+      saveFriends();
+    }
     // Avatar pickers
     var colorPicker = $("colorPicker"), glyphPicker = $("glyphPicker");
     AVATAR_COLORS.forEach(function(c){
@@ -3023,41 +2701,9 @@
         renderFriends();
       });
     });
-    function onFriendAction(e){
-      var btn = e.target.closest ? e.target.closest("[data-act]") : null;
-      if(!btn || btn.disabled) return;
-      var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
-      if(act === "follow"){
-        var f = friends.filter(function(x){ return x.id === id; })[0];
-        if(f && f.online && f.tableId){
-          enterTable(f.tableId);
-          var t = tableById(f.tableId);
-          toast("跟隨 " + f.name + " 來到" + (t ? t.name : "牌間"));
-        }
-      } else if(act === "delete"){
-        if(pendingDeleteId === id){ clearTimeout(pendingDeleteTimer); deleteFriend(id); }
-        else{
-          pendingDeleteId = id;
-          renderFriends();
-          clearTimeout(pendingDeleteTimer);
-          pendingDeleteTimer = setTimeout(function(){
-            pendingDeleteId = null;
-            if(state.view === "friends") renderFriends();
-          }, 3500);
-        }
-      } else if(act === "add"){
-        var cand = candidates.filter(function(c){ return c.id === id; })[0];
-        if(cand){
-          candidates = candidates.filter(function(c){ return c !== cand; });
-          becomeFriend(cand);
-        }
-      }
-    }
-    $("friendList").addEventListener("click", onFriendAction);
-    $("candidateList").addEventListener("click", onFriendAction);
     window.addEventListener("pagehide", function(){ if(friendsDirty) saveFriends(); });
+    setInterval(function(){ if(friendsDirty) saveFriends(); }, 3000);
     updateFriendBadge();
-    setInterval(simFriends, 700);
   }
 
   /* ---------------- online (Firebase) ----------------
@@ -3080,10 +2726,6 @@
     requestsIn:[], requestsOut:[], roomId:null, roomBets:[], chat:[],
     unsubRoom:[], writePending:false, syncTimer:null, initialLoaded:false
   };
-  var simShow = true;
-  try{ simShow = localStorage.getItem("baccarat-simulator:simShow") !== "0"; }catch(e){}
-  function simFriendsShown(){ return simShow; }
-
   function setConn(mode, note){
     var pill = $("connPill"), txt = $("connText");
     if(pill) pill.className = "conn-pill" + (mode === "online" ? " online" : mode === "offline" ? " offline" : "");
@@ -3225,8 +2867,8 @@
     if(!reqEl || !listEl) return;
     if(!cloud.online){
       setHtml(reqEl, "");
-      setHtml(listEl, '<div class="friends-empty">離線模式：真好友需要連線。連上後用好友碼就能加真朋友，' +
-        '看到他們在哪一間牌桌並跟隨進桌。</div>');
+      setHtml(listEl, '<div class="friends-empty">離線模式：好友需要連線。連上後用好友碼就能加真朋友，' +
+        '看到他們在哪一間牌桌並跟隨進桌。<br>也可以先複製上方邀請連結傳給朋友。</div>');
       return;
     }
     var reqHtml = "";
@@ -3252,12 +2894,12 @@
       if(a.online !== b.online) return a.online ? -1 : 1;
       return b.balance - a.balance;
     });
-    var html = '<div class="section-label">真好友（' + cloud.myFriends.length + '）</div>';
+    var html = '<div class="section-label">好友（' + cloud.myFriends.length + '）</div>';
     if(!cloud.myFriends.length){
-      html += '<div class="friends-empty">還沒有真好友。<br>把你的好友碼 ' + esc(profile ? profile.code : "") +
-        ' 傳給朋友，或在上方輸入朋友的好友碼送邀請。</div>';
+      html += '<div class="friends-empty">還沒有好友。<br>把你的好友碼 ' + esc(profile ? profile.code : "") +
+        ' 傳給朋友、在上方輸入朋友的好友碼送邀請，或複製上方邀請連結傳給朋友一起玩。</div>';
     } else if(!list.length){
-      html += '<div class="friends-empty">找不到符合的真好友。</div>';
+      html += '<div class="friends-empty">找不到符合的好友。</div>';
     } else {
       html += list.map(function(f){
         var t = f.tableId ? tableById(f.tableId) : null;
@@ -3383,15 +3025,20 @@
       toast("已送出好友邀請給 " + (target.name || "玩家") + "，等他接受。");
     }).catch(function(){ toast("邀請送出失敗，檢查一下網路。"); });
   }
-  // Add-friend entry point: real player by friend code (or exact name)
-  // first; anything else falls back to the simulated-friend flow.
+  // Add-friend entry point: real players only, by friend code or exact name.
   function addFriendFromInput(){
     var input = $("friendSearch");
     var v = input.value.trim();
     if(!v){ toast("先輸入真朋友的好友碼。"); input.focus(); return; }
-    if(!cloud.online || !cloud.db){ addSimFriendFromInput(); return; }
+    if(!cloud.online || !cloud.db){
+      toast("離線模式無法加好友，連線後用好友碼就能加真朋友。");
+      return;
+    }
     var upper = v.toUpperCase();
-    if(upper === profile.code){ addSimFriendFromInput(); return; }
+    if(upper === profile.code || v === profile.name){
+      toast("這是你自己的" + (v === profile.name ? "暱稱" : "好友碼") + "，傳給朋友讓他加你吧。");
+      return;
+    }
     var users = cloud.db.collection("users");
     users.where("code", "==", upper).limit(1).get().then(function(snap){
       if(!snap.empty) return snap.docs[0];
@@ -3401,12 +3048,10 @@
       if(doc){
         input.value = ""; friendQuery = "";
         sendFriendRequest(doc.id, doc.data());
-      } else if(/^[A-Za-z]{2,}-?\d{3,}$/.test(v)){
-        toast("找不到好友碼 " + upper + " 的真玩家，確認一下有沒有打錯。");
       } else {
-        addSimFriendFromInput();
+        toast("找不到「" + v + "」這位真玩家，確認好友碼有沒有打錯，或複製邀請連結傳給朋友。");
       }
-    }).catch(function(){ addSimFriendFromInput(); });
+    }).catch(function(){ toast("查詢失敗，檢查一下網路再試。"); });
   }
   function onRealFriendAction(e){
     var btn = e.target.closest ? e.target.closest("[data-ract]") : null;
@@ -3508,20 +3153,7 @@
   }
   function initOnline(){
     // UI that works with or without a connection.
-    var toggle = $("simToggleBtn");
-    function syncToggle(){
-      if(toggle) toggle.textContent = "模擬好友：" + (simShow ? "顯示" : "隱藏");
-    }
-    syncToggle();
-    if(toggle) toggle.addEventListener("click", function(){
-      simShow = !simShow;
-      try{ localStorage.setItem("baccarat-simulator:simShow", simShow ? "1" : "0"); }catch(e){}
-      syncToggle(); updateFriendBadge();
-      if(state.view === "friends") renderFriends();
-      if(state.view === "lobby") updateLobby(syncedNow());
-      toast(simShow ? "已顯示模擬好友（標示「模擬」）" : "已隱藏模擬好友，只顯示真人");
-    });
-    var panel = $("realFriendsPanel");
+    var panel = $("friendListPanel");
     if(panel) panel.addEventListener("click", onRealFriendAction);
     $("chatSendBtn").addEventListener("click", sendChat);
     $("chatInput").addEventListener("keydown", function(e){
