@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>百家樂模擬遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101613; --panel:#1a211d; --panel2:#222b26; --ink:#f2efe6; --muted:#a9b3aa;
+    --line:rgba(255,255,255,.12); --gold:#d8b45a; --gold-ink:#1d1808;
+    --felt1:#177a4c; --felt2:#0b4d2e;
+    --player:#2f6fd0; --player-soft:rgba(47,111,208,.22);
+    --banker:#c93b3b; --banker-soft:rgba(201,59,59,.22);
+    --tie:#2e9e62; --tie-soft:rgba(46,158,98,.22);
+    --win:#ffd75e; --lose:#ff8f8f; --shadow:0 18px 44px rgba(0,0,0,.45);
+    --cw:clamp(52px,15.5vw,84px); --ch:calc(var(--cw)*1.42);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#e9ede8; --panel:#ffffff; --panel2:#f2f4f0; --ink:#1c2420; --muted:#5d6a61;
+      --line:rgba(20,40,30,.14); --gold:#b98f2e; --gold-ink:#fff8e6;
+      --felt1:#1d8a56; --felt2:#0e5c38; --shadow:0 16px 36px rgba(20,50,35,.22);
+      --lose:#c22f2f;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:"Noto Sans TC",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    padding:14px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:disabled{cursor:not-allowed; opacity:.45}
+  button:focus-visible, summary:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .wrap{max-width:1080px; margin:0 auto}
+  [hidden]{display:none !important}
+
+  /* ---------- top stats ---------- */
+  .topbar{display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin-bottom:12px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:8px 14px; min-width:0}
+  .stat .label{font-size:12px; color:var(--muted); letter-spacing:.08em}
+  .stat .value{font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.25; white-space:nowrap}
+  .stat.balance{flex:1 1 170px}
+  .stat.balance .value{color:var(--gold); font-size:28px}
+  .live-dot{display:inline-block; width:9px; height:9px; border-radius:50%; background:#35d07f; margin-right:6px; animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .top-actions{display:flex; gap:8px; margin-left:auto; align-items:center}
+  .ghost-btn{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:0 14px; font-weight:700; font-size:14px}
+  .ghost-btn:active{transform:translateY(1px)}
+
+  /* ---------- lobby ---------- */
+  .lobby-head{margin:2px 2px 14px}
+  .lobby-head h1{font-family:"Noto Serif TC",serif; font-size:clamp(24px,5.5vw,34px); margin:0 0 4px; letter-spacing:.06em}
+  .lobby-head p{margin:0; color:var(--muted); line-height:1.65; font-size:14.5px}
+  .lobby-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:12px}
+  .table-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:15px 16px 13px;
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .tc-head{display:flex; align-items:flex-start; gap:10px}
+  .tc-name{font-family:"Noto Serif TC",serif; font-size:21px; font-weight:900; letter-spacing:.06em; line-height:1.2}
+  .tc-code{color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.1em; margin-top:2px}
+  .status-pill{
+    margin-left:auto; flex:none; font-size:13px; font-weight:900; padding:6px 12px; border-radius:99px;
+    font-variant-numeric:tabular-nums; white-space:nowrap; border:1.5px solid transparent;
+  }
+  .status-pill.betting{background:rgba(46,158,98,.18); color:#2e9e62; border-color:rgba(46,158,98,.55)}
+  .status-pill.dealing{background:rgba(216,180,90,.18); color:var(--gold); border-color:rgba(216,180,90,.6)}
+  .status-pill.settled{background:rgba(47,111,208,.16); color:#4f8fe0; border-color:rgba(47,111,208,.5)}
+  .status-pill.urgent{background:rgba(201,59,59,.18); color:#e05a5a; border-color:rgba(201,59,59,.65); animation:pulse .8s infinite}
+  .phase-bar{height:6px; border-radius:99px; background:var(--line); overflow:hidden}
+  .phase-bar i{display:block; height:100%; border-radius:99px; background:var(--gold); transition:width .25s linear}
+  .tc-meta{display:flex; flex-wrap:wrap; gap:5px 14px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .tc-meta b{color:var(--ink)}
+  .tc-counts{display:flex; flex-wrap:wrap; gap:5px 16px; font-weight:800; font-size:14.5px; font-variant-numeric:tabular-nums}
+  .tc-counts .b{color:#e05a5a}.tc-counts .p{color:#4f8fe0}.tc-counts .t{color:#2e9e62}
+  .tc-counts .streak{color:var(--gold); font-size:13px}
+  /* ---------- scoreboard roads (big road + bead plate) ---------- */
+  .road-scroll{
+    overflow-x:auto; overflow-y:hidden; border-radius:10px; scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch; padding-bottom:12px;
+  }
+  .road-scroll::-webkit-scrollbar{height:6px}
+  .road-scroll::-webkit-scrollbar-thumb{background:rgba(120,140,135,.55); border-radius:99px}
+  .road-scroll::-webkit-scrollbar-track{background:transparent}
+  .road-board{
+    --cell:24px; width:max-content; background:#f2f7f9;
+    border:1.5px solid #a9c2cd; border-radius:10px; overflow:hidden;
+  }
+  .road-big,.road-bead{
+    position:relative;
+    background-image:
+      linear-gradient(to right, rgba(90,130,150,.3) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(90,130,150,.3) 1px, transparent 1px);
+    background-size:var(--cell) var(--cell);
+  }
+  .road-bead{border-top:3px solid #2c4a56; background-color:#e8f1f4}
+  .big-cell,.bead-cell{
+    position:absolute; width:var(--cell); height:var(--cell);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .big-ring{
+    position:relative; width:78%; height:78%; border-radius:50%;
+    border:max(2px, calc(var(--cell)*.13)) solid; background:rgba(255,255,255,.65);
+  }
+  .big-ring.banker{border-color:#d42b2b}
+  .big-ring.player{border-color:#2456c8}
+  .tie-slash{
+    position:absolute; left:50%; top:50%; width:152%;
+    height:max(2px, calc(var(--cell)*.11)); background:#1d9e57; border-radius:99px;
+    transform:translate(-50%,-50%) rotate(-45deg);
+  }
+  .tie-count{
+    position:absolute; right:-8px; top:-9px; z-index:3; min-width:14px; height:14px; padding:0 2px;
+    display:flex; align-items:center; justify-content:center; border-radius:99px;
+    background:#1d9e57; color:#fff; font-size:9.5px; font-weight:900; line-height:1;
+  }
+  .bead{
+    width:86%; height:86%; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:"Noto Serif TC",serif; font-weight:900; line-height:1;
+    font-size:calc(var(--cell)*.46);
+  }
+  .bead.banker{background:#d42b2b}.bead.player{background:#2456c8}.bead.tie{background:#1d9e57}
+  .big-ring.latest,.bead.latest{
+    box-shadow:0 0 0 2px #f2f7f9, 0 0 0 4px #e0a800; z-index:2;
+    animation:latest-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes latest-pulse{
+    50%{box-shadow:0 0 0 2px #f2f7f9, 0 0 0 6.5px rgba(224,168,0,.45)}
+  }
+  .road-legend{
+    display:flex; flex-wrap:wrap; align-items:center; gap:5px 14px;
+    font-size:12.5px; color:var(--muted); font-weight:700; margin-top:10px;
+  }
+  .road-legend .item{display:inline-flex; align-items:center; gap:5px}
+  .legend-ring{
+    position:relative; display:inline-block; width:15px; height:15px; border-radius:50%;
+    border:2.5px solid; background:#f2f7f9; flex:none;
+  }
+  .legend-ring.banker{border-color:#d42b2b}
+  .legend-ring.player{border-color:#2456c8}
+  .legend-ring .tie-slash{height:2.5px}
+  .legend-bead{
+    display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px;
+    border-radius:50%; background:#1d9e57; color:#fff; font-size:10px; font-weight:900; flex:none;
+  }
+  .tc-recent{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1.55}
+  .tc-foot{display:flex; align-items:center; gap:10px; margin-top:auto; padding-top:2px}
+  .my-bet-badge{
+    font-size:13px; font-weight:900; color:var(--gold); border:1.5px solid var(--gold);
+    border-radius:99px; padding:5px 12px; font-variant-numeric:tabular-nums;
+  }
+  .enter-btn{
+    margin-left:auto; border:none; border-radius:12px; padding:0 22px; min-height:46px;
+    background:linear-gradient(160deg,#e8c96e,#c39a35); color:#241b04; font-weight:900; font-size:15.5px;
+    letter-spacing:.08em; box-shadow:0 6px 14px rgba(195,154,53,.3);
+  }
+  .enter-btn:active{transform:translateY(1px)}
+
+  /* ---------- table view header ---------- */
+  .table-head{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px}
+  .back-btn{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:0 16px; font-weight:800; font-size:14.5px}
+  .table-title{font-family:"Noto Serif TC",serif; font-size:clamp(20px,5vw,27px); font-weight:900; letter-spacing:.06em}
+  .table-title small{display:block; font-family:"Noto Sans TC",sans-serif; font-size:12.5px; color:var(--muted); font-weight:700; letter-spacing:.08em}
+  .countdown-box{margin-left:auto; text-align:right; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:7px 16px; min-width:150px}
+  .countdown-box .phase-label{font-size:12.5px; font-weight:800; letter-spacing:.12em; color:var(--muted)}
+  .countdown-box .seconds{font-size:27px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums}
+  .countdown-box.urgent .seconds{color:#e05a5a; animation:pulse .8s infinite}
+  .countdown-box .phase-bar{margin-top:4px}
+
+  /* ---------- felt table ---------- */
+  .table{
+    position:relative; border-radius:26px; padding:18px 14px 16px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.14), transparent 55%),
+      radial-gradient(140% 120% at 50% 45%, var(--felt1), var(--felt2) 78%);
+    border:6px solid #4a3421; outline:2px solid rgba(216,180,90,.55); outline-offset:-12px;
+    box-shadow:var(--shadow), inset 0 0 60px rgba(0,0,0,.35);
+    color:#fff;
+  }
+  .hands{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px; align-items:start}
+  .hand{text-align:center; min-width:0}
+  .hand-head{display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px}
+  .hand-name{font-family:"Noto Serif TC",serif; font-weight:900; font-size:clamp(20px,5.4vw,30px); letter-spacing:.14em; text-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .hand.player .hand-name{color:#bcd7ff}
+  .hand.banker .hand-name{color:#ffc4c4}
+  .points{
+    min-width:38px; height:38px; padding:0 8px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.5); font-weight:900; font-size:19px; font-variant-numeric:tabular-nums;
+  }
+  .hand.winner .points{background:var(--win); color:#3a2c00; border-color:#fff3c4; box-shadow:0 0 18px rgba(255,215,94,.8)}
+  .cards{display:flex; justify-content:center; align-items:flex-start; min-height:var(--ch); padding:2px 0}
+  .cards .slot{width:var(--cw); height:var(--ch); border:2px dashed rgba(255,255,255,.25); border-radius:9px; margin:0 3px; flex:none}
+  .vs{align-self:center; font-family:"Noto Serif TC",serif; font-weight:900; color:rgba(255,255,255,.75); font-size:15px; padding-top:44px}
+  .hand-tag{height:22px; font-size:13px; font-weight:700; color:#ffe9a8; letter-spacing:.1em}
+
+  .card-wrap{position:relative; flex:none; margin:0 3px; animation:deal-in .38s cubic-bezier(.2,.9,.3,1.2)}
+  .card-wrap.third{transform:rotate(5deg) translateY(6px); margin-left:-8px; animation-name:deal-in-third}
+  @keyframes deal-in{from{opacity:0; transform:translateY(-46px) scale(.8)} to{opacity:1}}
+  @keyframes deal-in-third{from{opacity:0; transform:translateY(-46px) scale(.8) rotate(0)} to{opacity:1; transform:rotate(5deg) translateY(6px)}}
+  .card{width:var(--cw); height:var(--ch); perspective:600px}
+  .card-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .card-face{position:absolute; inset:0; border-radius:9px; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden}
+  .card-back{
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 5px, transparent 5px 10px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.16) 0 5px, transparent 5px 10px),
+      linear-gradient(150deg,#8c2b3a,#5d1622);
+    border:3px solid #f5f1e6; box-shadow:0 6px 14px rgba(0,0,0,.4);
+  }
+  .card-front{background:linear-gradient(160deg,#fffdf6,#f3ecdc); color:#1c1c22; transform:rotateY(180deg); box-shadow:0 6px 14px rgba(0,0,0,.4); border:1px solid #d8d2c0}
+  .card-front.red{color:#c0272d}
+  .corner{position:absolute; font-weight:900; line-height:1.05; text-align:center; font-size:clamp(13px,3.6vw,18px)}
+  .corner small{display:block; font-size:.82em}
+  .corner.tl{top:5px; left:6px}
+  .corner.br{bottom:5px; right:6px; transform:rotate(180deg)}
+  .pip{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--cw)*.52); line-height:1}
+  .pip.face{font-family:"Noto Serif TC",serif; font-weight:900; font-size:calc(var(--cw)*.56)}
+  .third-label{position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); background:var(--gold); color:var(--gold-ink); font-size:10px; font-weight:900; padding:1px 7px; border-radius:99px; white-space:nowrap; z-index:2}
+
+  .message{min-height:30px; text-align:center; font-size:clamp(14px,3.8vw,17px); font-weight:700; padding:8px 6px 2px; text-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .message .net-pos{color:#8dffb0} .message .net-neg{color:#ffb1b1}
+  .banner{
+    position:absolute; left:50%; top:36%; transform:translate(-50%,-50%) scale(.7); z-index:5; pointer-events:none;
+    background:rgba(10,14,12,.88); border:2px solid var(--gold); border-radius:18px; padding:14px 30px; text-align:center;
+    opacity:0; transition:opacity .25s, transform .25s cubic-bezier(.2,1.4,.4,1); max-width:88%;
+  }
+  .banner.show{opacity:1; transform:translate(-50%,-50%) scale(1)}
+  .banner .big{font-family:"Noto Serif TC",serif; font-size:clamp(30px,8vw,46px); font-weight:900; letter-spacing:.12em; line-height:1.15}
+  .banner .sub{font-size:15px; font-weight:700; color:#ffe9a8; font-variant-numeric:tabular-nums}
+  .banner.player-win .big{color:#8fbcff} .banner.banker-win .big{color:#ff9d9d} .banner.tie-win .big{color:#7fe6a8}
+
+  /* ---------- betting ---------- */
+  .bet-zones{display:grid; grid-template-columns:1fr .78fr 1fr; gap:10px; margin-top:12px}
+  .bet-zone{
+    position:relative; border-radius:16px; padding:12px 8px 10px; color:#fff; text-align:center;
+    border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.22); min-height:104px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px;
+    transition:box-shadow .2s, background .2s, transform .08s;
+  }
+  .bet-zone:not(:disabled):active{transform:scale(.985)}
+  .bet-zone:disabled{opacity:1}
+  .bet-zone.locked{filter:saturate(.55) brightness(.82)}
+  .bet-zone .zone-name{font-family:"Noto Serif TC",serif; font-size:clamp(19px,5vw,26px); font-weight:900; letter-spacing:.16em}
+  .bet-zone .odds{white-space:nowrap; font-size:12.5px; font-weight:700; opacity:.92; letter-spacing:.04em}
+  .bet-zone.player{border-color:rgba(143,188,255,.75); background:var(--player-soft)}
+  .bet-zone.banker{border-color:rgba(255,157,157,.75); background:var(--banker-soft)}
+  .bet-zone.tie{border-color:rgba(127,230,168,.75); background:var(--tie-soft)}
+  .bet-zone.player .zone-name{color:#bcd7ff}.bet-zone.banker .zone-name{color:#ffc4c4}.bet-zone.tie .zone-name{color:#b9f4cf}
+  .bet-zone.has-bet{background:rgba(0,0,0,.42)}
+  .bet-zone.zone-win{box-shadow:0 0 0 3px var(--win), 0 0 26px rgba(255,215,94,.65)}
+  .bet-amount{font-size:19px; font-weight:900; font-variant-numeric:tabular-nums; min-height:26px; color:#ffe9a8}
+  .bet-amount.pop{animation:pop .25s}
+  @keyframes pop{40%{transform:scale(1.28)}}
+  .mini-chips{position:relative; height:30px; width:44px}
+  .mini-chip{
+    position:absolute; left:50%; width:30px; height:30px; border-radius:50%; transform:translateX(-50%);
+    border:3px dashed rgba(255,255,255,.9); display:flex; align-items:center; justify-content:center;
+    font-size:9.5px; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5); box-shadow:0 2px 5px rgba(0,0,0,.45);
+  }
+  .zone-result{font-size:13px; font-weight:900; min-height:18px; font-variant-numeric:tabular-nums}
+  .zone-result.pos{color:#8dffb0}.zone-result.neg{color:#ffb1b1}.zone-result.push{color:#ffe9a8}
+
+  .controls{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; margin-top:12px}
+  .chip-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .chip{
+    width:66px; height:66px; border-radius:50%; border:5px dashed rgba(255,255,255,.92);
+    color:#fff; font-weight:900; font-size:16px; font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 3px rgba(0,0,0,.55); box-shadow:0 5px 12px rgba(0,0,0,.35), inset 0 0 0 3px rgba(0,0,0,.18);
+    transition:transform .15s, box-shadow .15s; padding:0;
+  }
+  .chip small{display:block; font-size:9px; letter-spacing:.14em; opacity:.9}
+  .chip.c100{background:radial-gradient(circle at 35% 30%,#7d8aa0,#46536a)}
+  .chip.c500{background:radial-gradient(circle at 35% 30%,#e05a5a,#9c2424)}
+  .chip.c1000{background:radial-gradient(circle at 35% 30%,#3f83d8,#1d4f96)}
+  .chip.c5000{background:radial-gradient(circle at 35% 30%,#8a5fc0,#4c2a7d)}
+  .chip.selected{transform:translateY(-8px) scale(1.1); box-shadow:0 12px 20px rgba(0,0,0,.4), 0 0 0 3px var(--gold), inset 0 0 0 3px rgba(0,0,0,.18)}
+  .chip:disabled{opacity:.35}
+  .action-row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center}
+  .btn{border-radius:14px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); font-weight:800; padding:0 18px; font-size:15.5px; min-height:52px}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{
+    background:linear-gradient(160deg,#e8c96e,#c39a35); color:#241b04; border-color:#a8822c;
+    font-size:16.5px; letter-spacing:.1em; box-shadow:0 8px 18px rgba(195,154,53,.35);
+  }
+  .hint{text-align:center; color:var(--muted); font-size:13px; margin:12px 0 0; line-height:1.6}
+
+  /* ---------- panels ---------- */
+  .panels{display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px}
+  @media (min-width:760px){ .panels{grid-template-columns:1.25fr 1fr} }
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px}
+  .panel h2{margin:0 0 4px; font-size:17px; font-family:"Noto Serif TC",serif; letter-spacing:.08em}
+  .panel .sub{color:var(--muted); font-size:13px; margin:0 0 12px; line-height:1.6}
+  .score-line{display:flex; flex-wrap:wrap; gap:8px 18px; font-weight:800; font-variant-numeric:tabular-nums; margin-bottom:12px; font-size:15px}
+  .score-line .b{color:#e05a5a}.score-line .p{color:#4f8fe0}.score-line .t{color:#2e9e62}
+  .panel .road-legend{margin:0 0 10px}
+  .history{list-style:none; margin:0; padding:0}
+  .history li{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; font-variant-numeric:tabular-nums}
+  .history li:last-child{border-bottom:none}
+  .history .who{font-weight:900; flex:none}
+  .history .who.banker{color:#e05a5a}.history .who.player{color:#4f8fe0}.history .who.tie{color:#2e9e62}
+  .history .detail{color:var(--muted); flex:1; min-width:0}
+  .history .net{font-weight:900; white-space:nowrap}
+  .net.pos{color:#2e9e62}.net.neg{color:var(--lose)}.net.zero{color:var(--muted)}
+  details.rules{margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:4px 16px}
+  details.rules summary{cursor:pointer; font-weight:900; font-family:"Noto Serif TC",serif; letter-spacing:.08em; padding:14px 0; font-size:16px}
+  .rules-body{padding:0 0 16px; line-height:1.85; font-size:14.5px}
+  .rules-body h3{margin:16px 0 4px; font-size:15px}
+  .rules-body p,.rules-body li{color:var(--muted)}
+  .rules-body ul{margin:4px 0; padding-left:20px}
+  .rules-body table{border-collapse:collapse; width:100%; margin:8px 0; font-size:13.5px}
+  .rules-body th,.rules-body td{border:1px solid var(--line); padding:6px 8px; text-align:left}
+  .rules-body th{background:var(--panel2)}
+  footer{text-align:center; color:var(--muted); font-size:12.5px; margin:18px 0 6px; line-height:1.7}
+
+  /* ---------- overlay / toast ---------- */
+  .overlay{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(6,10,8,.72); padding:20px}
+  .overlay.show{display:flex}
+  .overlay-card{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:18px; padding:24px; text-align:center; max-width:340px; width:100%}
+  .overlay-card h2{margin:0 0 8px; font-family:"Noto Serif TC",serif; font-size:24px}
+  .overlay-card p{margin:0 0 18px; color:var(--muted); line-height:1.6}
+  .toast{
+    position:fixed; left:50%; bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,20px); z-index:70; background:#141a17; color:#ffe9a8; border:1.5px solid var(--gold);
+    border-radius:99px; padding:11px 22px; font-weight:800; font-size:14.5px; opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; max-width:92vw; text-align:center; box-shadow:0 12px 28px rgba(0,0,0,.45);
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+  @media (max-width:640px){
+    body{padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    :root{--cw:clamp(46px,13.5vw,60px)}
+    .topbar{gap:7px; margin-bottom:9px}
+    .stat{padding:6px 11px; border-radius:12px}
+    .stat .value{font-size:18px}
+    .stat.balance .value{font-size:23px}
+    .stat.clock{display:none}
+    .ghost-btn{min-height:40px; padding:0 12px}
+    .countdown-box{min-width:128px; padding:6px 12px}
+    .countdown-box .seconds{font-size:23px}
+    .table{padding:13px 10px 12px; border-width:5px; outline-offset:-9px; border-radius:22px}
+    .hand-head{margin-bottom:7px}
+    .points{min-width:33px; height:33px; font-size:17px}
+    .vs{padding-top:36px}
+    .message{min-height:26px; padding-top:5px}
+    .bet-zones{gap:8px; margin-top:8px}
+    .bet-zone{min-height:90px; padding:9px 4px 7px; border-radius:14px}
+    .mini-chips{height:26px}
+    .controls{padding:11px; margin-top:9px}
+    .chip{width:58px; height:58px; font-size:14.5px}
+    .action-row{margin-top:12px; gap:8px}
+    .btn{min-height:48px; padding:0 14px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="stat balance">
+      <div class="label">餘額（虛擬籌碼）</div>
+      <div class="value" id="balance">10,000</div>
+    </div>
+    <div class="stat">
+      <div class="label">進行中下注</div>
+      <div class="value" id="activeBet">0</div>
+    </div>
+    <div class="stat">
+      <div class="label"><span class="live-dot"></span>牌間運作中</div>
+      <div class="value">6 間</div>
+    </div>
+    <div class="stat clock">
+      <div class="label">現在時間</div>
+      <div class="value" id="clock">--:--:--</div>
+    </div>
+    <div class="top-actions">
+      <button class="ghost-btn" id="soundBtn" type="button">音效：開</button>
+      <button class="ghost-btn" id="resetBtn" type="button">重新開始</button>
+    </div>
+  </div>
+
+  <!-- ================= LOBBY ================= -->
+  <main id="lobbyView">
+    <div class="lobby-head">
+      <h1>百家樂大廳</h1>
+      <p>6 間牌桌即時運作中，每間都有自己的下注倒數、路單和紀錄。先看路單挑一間，點「進入牌間」就能在倒數內即時下注；換桌不會中斷其他牌間，你下的注也會照常結算。</p>
+      <div class="road-legend" aria-label="路單圖例">
+        <span class="item"><span class="legend-ring banker"></span>莊（大路）</span>
+        <span class="item"><span class="legend-ring player"></span>閒（大路）</span>
+        <span class="item"><span class="legend-ring banker"><span class="tie-slash"></span></span>和局加綠斜線</span>
+        <span class="item"><span class="legend-bead">和</span>下方珠盤路照局數排</span>
+        <span class="item">金色外框＝最新一局，路單可左右滑動</span>
+      </div>
+    </div>
+    <div class="lobby-grid" id="lobbyGrid"></div>
+
+    <div class="panels">
+      <section class="panel" aria-label="我的下注紀錄">
+        <h2>我的下注紀錄</h2>
+        <p class="sub">跨所有牌間的最近結算，累計盈虧 <b id="myNet" class="net zero">0</b>。</p>
+        <ul class="history" id="myHistory"><li><span class="detail">還沒有下注紀錄，進一間牌桌下注吧。</span></li></ul>
+      </section>
+      <section class="panel" aria-label="大廳說明">
+        <h2>怎麼玩</h2>
+        <p class="sub" style="margin-bottom:0">
+          每間牌桌自動循環「下注倒數 → 停止下注 → 發牌 → 結算 → 下一局」，沒人下注也會照常開牌並記錄。
+          快速廳倒數只有 10 秒，新手廳有 30 秒可以慢慢想；VIP 廳最低下注 1,000。
+          餘額所有牌間共用，可以同時在多間下注，結算時會跳出通知。
+        </p>
+      </section>
+    </div>
+
+    <details class="rules">
+      <summary>玩法與補牌規則</summary>
+      <div class="rules-body">
+        <h3>怎麼算點</h3>
+        <ul>
+          <li>A 算 1 點，2–9 照面值，10、J、Q、K 算 0 點。</li>
+          <li>手牌點數只看個位數：例如 7 + 8 = 15，算 5 點。最接近 9 點的一方獲勝。</li>
+          <li>前兩張就拿到 8 或 9 點叫「天牌」，雙方都不補牌，直接比大小。</li>
+        </ul>
+        <h3>補牌規則（自動進行，不用自己決定）</h3>
+        <ul>
+          <li><b>閒家</b>：0–5 點補一張，6–7 點不補。</li>
+          <li><b>莊家</b>：閒家沒補牌時，莊 0–5 點補、6–7 點不補；閒家有補牌時，莊依下表決定。</li>
+        </ul>
+        <table>
+          <tr><th>莊家點數</th><th>是否補牌</th></tr>
+          <tr><td>0、1、2</td><td>必補</td></tr>
+          <tr><td>3</td><td>閒家第三張是 8 時不補，其餘補</td></tr>
+          <tr><td>4</td><td>閒家第三張是 2–7 時補</td></tr>
+          <tr><td>5</td><td>閒家第三張是 4–7 時補</td></tr>
+          <tr><td>6</td><td>閒家第三張是 6 或 7 時補</td></tr>
+          <tr><td>7</td><td>不補</td></tr>
+        </table>
+        <h3>賠率</h3>
+        <ul>
+          <li>閒家贏：賠 1 : 1（下 1,000 贏 1,000，連本金拿回 2,000）。</li>
+          <li>莊家贏：賠 1 : 0.95，抽 5% 水（下 1,000 贏 950，連本金拿回 1,950）。</li>
+          <li>和局：賠 8 : 1；同時押的閒、莊注退回本金，不輸不贏。</li>
+        </ul>
+        <h3>牌靴</h3>
+        <p>每間牌桌各自使用 8 副牌（416 張）洗成一靴，發完的牌不放回；剩少於 52 張時該桌會自動重新洗牌。長期機率約：莊勝 45.9%、閒勝 44.6%、和局 9.5%——莊家抽水就是為了平衡莊家略高的勝率。</p>
+      </div>
+    </details>
+  </main>
+
+  <!-- ================= TABLE ================= -->
+  <main id="tableView" hidden>
+    <div class="table-head">
+      <button class="back-btn" id="backBtn" type="button">← 返回大廳</button>
+      <div class="table-title"><span id="tableName">經典廳</span>
+        <small id="tableSub">B01 · 第 1 局 · 牌靴剩 416 張</small>
+      </div>
+      <div class="countdown-box" id="countdownBox">
+        <div class="phase-label" id="phaseLabel">下注中</div>
+        <div class="seconds" id="countdownSec">20</div>
+        <div class="phase-bar"><i id="phaseBarFill" style="width:100%"></i></div>
+      </div>
+    </div>
+
+    <section class="table" id="felt" aria-label="百家樂牌桌">
+      <div class="hands">
+        <div class="hand player" id="playerHand">
+          <div class="hand-head"><span class="hand-name">閒家</span><span class="points" id="playerPoints">–</span></div>
+          <div class="cards" id="playerCards"><div class="slot"></div><div class="slot"></div></div>
+          <div class="hand-tag" id="playerTag"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="hand banker" id="bankerHand">
+          <div class="hand-head"><span class="points" id="bankerPoints">–</span><span class="hand-name">莊家</span></div>
+          <div class="cards" id="bankerCards"><div class="slot"></div><div class="slot"></div></div>
+          <div class="hand-tag" id="bankerTag"></div>
+        </div>
+      </div>
+
+      <p class="message" id="message" aria-live="polite"></p>
+
+      <div class="bet-zones">
+        <button class="bet-zone player" id="zone-player" type="button" aria-label="下注閒家，賠率 1 比 1">
+          <span class="zone-name">閒</span>
+          <span class="odds">賠率 1 : 1</span>
+          <span class="mini-chips" id="chips-player"></span>
+          <span class="bet-amount" id="amount-player"></span>
+          <span class="zone-result" id="result-player"></span>
+        </button>
+        <button class="bet-zone tie" id="zone-tie" type="button" aria-label="下注和局，賠率 8 比 1">
+          <span class="zone-name">和</span>
+          <span class="odds">賠率 8 : 1</span>
+          <span class="mini-chips" id="chips-tie"></span>
+          <span class="bet-amount" id="amount-tie"></span>
+          <span class="zone-result" id="result-tie"></span>
+        </button>
+        <button class="bet-zone banker" id="zone-banker" type="button" aria-label="下注莊家，賠率 1 比 0.95，抽水 5%">
+          <span class="zone-name">莊</span>
+          <span class="odds">賠率 1 : 0.95</span>
+          <span class="mini-chips" id="chips-banker"></span>
+          <span class="bet-amount" id="amount-banker"></span>
+          <span class="zone-result" id="result-banker"></span>
+        </button>
+      </div>
+
+      <div class="banner" id="banner" aria-hidden="true">
+        <div class="big" id="bannerBig">莊勝</div>
+        <div class="sub" id="bannerSub"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="下注控制">
+      <div class="chip-row" id="chipRow" role="group" aria-label="選擇籌碼面額"></div>
+      <div class="action-row">
+        <button class="btn" id="undoBtn" type="button">撤銷上一注</button>
+        <button class="btn" id="clearBtn" type="button">清除下注</button>
+        <button class="btn primary" id="repeatBtn" type="button" style="display:none">重複上局下注</button>
+      </div>
+      <p class="hint" id="betHint">在倒數結束前點「閒 / 和 / 莊」區域即時下注，可以同時下多個區域。倒數歸零就鎖注發牌。</p>
+    </section>
+
+    <div class="panels">
+      <section class="panel" aria-label="路單">
+        <h2 id="roadTitle">路單</h2>
+        <p class="sub" id="streakLine">上方大路：連開往下排，換莊閒換一欄，長龍到底會轉彎；下方珠盤路照局數一顆一顆排。</p>
+        <div class="score-line">
+          <span class="b">莊 <span id="statBanker">0</span></span>
+          <span class="p">閒 <span id="statPlayer">0</span></span>
+          <span class="t">和 <span id="statTie">0</span></span>
+          <span>共 <span id="statRounds">0</span> 局</span>
+        </div>
+        <div class="road-legend" aria-label="路單圖例">
+          <span class="item"><span class="legend-ring banker"></span>莊</span>
+          <span class="item"><span class="legend-ring player"></span>閒</span>
+          <span class="item"><span class="legend-ring banker"><span class="tie-slash"></span></span>和局加綠斜線</span>
+          <span class="item">金色外框＝最新一局，可左右滑動看完整紀錄</span>
+        </div>
+        <div class="road-scroll" id="road"></div>
+      </section>
+      <section class="panel" aria-label="歷史紀錄">
+        <h2>歷史紀錄</h2>
+        <p class="sub">本桌最近 12 局的點數與結果，有下注的局會顯示你的盈虧。</p>
+        <ul class="history" id="history"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>虛擬籌碼模擬遊戲，不涉及真錢，也不能兌換任何獎品。<br>牌間在頁面開啟期間持續運作；重新整理頁面會回到 10,000 籌碼重新開始。</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <h2 id="overlayTitle">籌碼用完了</h2>
+    <p id="overlayText">餘額不足最低下注 100。重新開始會回到 10,000 虛擬籌碼，所有牌間紀錄也會重置。</p>
+    <button class="btn primary" id="overlayBtn" type="button" style="width:100%">重新開始 · 10,000</button>
+    <button class="btn" id="overlayCancel" type="button" style="width:100%; margin-top:8px; display:none">先不要</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SUITS = ["♠","♥","♦","♣"];
+  var RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  var CHIP_VALUES = [100,500,1000,5000];
+  var CHIP_COLORS = {100:"#46536a",500:"#9c2424",1000:"#1d4f96",5000:"#4c2a7d"};
+  var START_BALANCE = 10000;
+  var SHUFFLE_AT = 52;
+  var SETTLE_MS = 5000;          // result display before next betting round
+  var REVEAL_FIRST_MS = 650;     // first card after betting closes
+  var REVEAL_STEP_MS = 1050;     // between cards
+  var NAMES = {player:"閒家", banker:"莊家", tie:"和局"};
+  var SHORT = {player:"閒", banker:"莊", tie:"和"};
+
+  var TABLE_CONFIGS = [
+    {id:"classic", name:"經典廳", code:"B01", betSeconds:20, minBet:100},
+    {id:"fast",    name:"快速廳", code:"B02", betSeconds:10, minBet:100},
+    {id:"vip",     name:"VIP 廳", code:"V01", betSeconds:25, minBet:1000},
+    {id:"gold",    name:"黃金廳", code:"B03", betSeconds:15, minBet:100},
+    {id:"diamond", name:"鑽石廳", code:"V02", betSeconds:20, minBet:500},
+    {id:"rookie",  name:"新手廳", code:"B04", betSeconds:30, minBet:100}
+  ];
+
+  var state = {
+    balance: START_BALANCE,
+    selectedChip: 100,
+    sound: true,
+    view: "lobby",            // lobby | table
+    currentTableId: null,
+    tables: [],
+    myHistory: [],            // {tableName, round, winner, p, b, betTotal, net}
+    brokeShown: false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return n.toLocaleString("zh-TW"); }
+  function signed(n){ return (n>0?"+":"") + fmt(n); }
+  function tableById(id){
+    for(var i=0;i<state.tables.length;i++) if(state.tables[i].id===id) return state.tables[i];
+    return null;
+  }
+  function currentTable(){ return state.currentTableId ? tableById(state.currentTableId) : null; }
+  function betTotalOf(t){ return t.bets.player + t.bets.banker + t.bets.tie; }
+  function activeBetTotal(){
+    var s=0; state.tables.forEach(function(t){ s += betTotalOf(t); }); return s;
+  }
+
+  /* ---------------- sound ---------------- */
+  var audioCtx = null;
+  function ensureAudio(){
+    if(!state.sound) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function tone(freq, dur, type, gain, delay){
+    var ctx = ensureAudio(); if(!ctx) return;
+    var t = ctx.currentTime + (delay||0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sndChip(){ tone(2100,.07,"triangle",.06); tone(2800,.06,"triangle",.045,.045); }
+  function sndCard(){ tone(520,.09,"sine",.035); tone(760,.07,"sine",.025,.05); }
+  function sndWin(){ [660,880,1100].forEach(function(f,i){ tone(f,.16,"triangle",.07,i*.09); }); }
+  function sndLose(){ tone(300,.22,"sine",.06); tone(220,.3,"sine",.06,.14); }
+  function sndTick(){ tone(1200,.06,"sine",.04); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
+  }
+
+  /* ---------------- shoe & rules ---------------- */
+  function buildShoe(){
+    var shoe = [];
+    for(var d=0; d<8; d++)
+      for(var s=0; s<4; s++)
+        for(var r=0; r<13; r++)
+          shoe.push({suit:SUITS[s], rank:RANKS[r], red:(s===1||s===2),
+                     value:(r===0?1:(r>=9?0:r+1))});
+    for(var i=shoe.length-1; i>0; i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp = shoe[i]; shoe[i]=shoe[j]; shoe[j]=tmp;
+    }
+    return shoe;
+  }
+  function handTotal(cards){
+    var s=0; cards.forEach(function(c){ s+=c.value; }); return s%10;
+  }
+  function bankerShouldDraw(bankerTotal, playerThirdValue){
+    if(playerThirdValue === null) return bankerTotal <= 5;
+    if(bankerTotal <= 2) return true;
+    if(bankerTotal === 3) return playerThirdValue !== 8;
+    if(bankerTotal === 4) return playerThirdValue >= 2 && playerThirdValue <= 7;
+    if(bankerTotal === 5) return playerThirdValue >= 4 && playerThirdValue <= 7;
+    if(bankerTotal === 6) return playerThirdValue === 6 || playerThirdValue === 7;
+    return false;
+  }
+  // Draw a full hand from the table's shoe and return the reveal sequence.
+  function computeHand(t){
+    if(t.shoe.length < SHUFFLE_AT) t.shoe = buildShoe();
+    function draw(){ return t.shoe.pop(); }
+    var player=[], banker=[], seq=[];
+    function deal(side, hand, isThird){
+      var card = draw(); hand.push(card);
+      seq.push({side:side, card:card, isThird:!!isThird});
+      return card;
+    }
+    deal("player", player); deal("banker", banker);
+    deal("player", player); deal("banker", banker);
+    var pTotal = handTotal(player), bTotal = handTotal(banker);
+    var natural = (pTotal>=8 || bTotal>=8);
+    if(!natural){
+      var playerThird = null;
+      if(pTotal <= 5){
+        playerThird = deal("player", player, true);
+        pTotal = handTotal(player);
+      }
+      if(bankerShouldDraw(bTotal, playerThird ? playerThird.value : null)){
+        deal("banker", banker, true);
+        bTotal = handTotal(banker);
+      }
+    }
+    return {
+      playerCards:player, bankerCards:banker, seq:seq,
+      pTotal:pTotal, bTotal:bTotal, natural:natural,
+      winner: pTotal>bTotal ? "player" : (bTotal>pTotal ? "banker" : "tie")
+    };
+  }
+  function dealingDurationMs(hand){
+    return REVEAL_FIRST_MS + hand.seq.length*REVEAL_STEP_MS + 900;
+  }
+  function revealCountAt(t, now){
+    if(!t.current) return 0;
+    if(t.phase === "settled") return t.current.seq.length;
+    if(t.phase !== "dealing") return 0;
+    var elapsed = now - t.phaseStartedAt - REVEAL_FIRST_MS;
+    if(elapsed < 0) return 0;
+    return Math.min(t.current.seq.length, Math.floor(elapsed/REVEAL_STEP_MS)+1);
+  }
+
+  /* ---------------- table lifecycle ---------------- */
+  function createTable(cfg, idx, now){
+    var t = {
+      id:cfg.id, name:cfg.name, code:cfg.code,
+      betSeconds:cfg.betSeconds, minBet:cfg.minBet,
+      shoe:buildShoe(), round:1, history:[],
+      phase:"betting", phaseStartedAt:now, phaseEndsAt:now + cfg.betSeconds*1000,
+      current:null, revealCount:0,
+      bets:{player:0,banker:0,tie:0}, betStack:[], lastBets:null,
+      settledNet:null, settledResults:null,
+      renderedHistoryLen:-1
+    };
+    // Seed past rounds so every road already has a record when the lobby opens.
+    var seed = 18 + idx*5 + Math.floor(Math.random()*10);
+    for(var i=0;i<seed;i++){
+      var h = computeHand(t);
+      t.history.push({round:t.round, winner:h.winner, p:h.pTotal, b:h.bTotal, myNet:null});
+      t.round++;
+    }
+    // Stagger where each table is in its cycle right now.
+    var patterns = [
+      {phase:"betting", remainMs:14000},
+      {phase:"betting", remainMs:6000},
+      {phase:"dealing", revealed:2},
+      {phase:"settled", remainMs:3500},
+      {phase:"betting", remainMs:9000},
+      {phase:"betting", remainMs:24000}
+    ];
+    var pat = patterns[idx % patterns.length];
+    if(pat.phase === "betting"){
+      var remain = Math.min(pat.remainMs, cfg.betSeconds*1000 - 1000);
+      t.phase = "betting";
+      t.phaseStartedAt = now - (cfg.betSeconds*1000 - remain);
+      t.phaseEndsAt = now + remain;
+    } else if(pat.phase === "dealing"){
+      t.current = computeHand(t);
+      t.phase = "dealing";
+      t.phaseStartedAt = now - (REVEAL_FIRST_MS + pat.revealed*REVEAL_STEP_MS - 400);
+      t.phaseEndsAt = t.phaseStartedAt + dealingDurationMs(t.current);
+      t.revealCount = revealCountAt(t, now);
+    } else { // settled: current hand already recorded
+      t.current = computeHand(t);
+      t.history.push({round:t.round, winner:t.current.winner, p:t.current.pTotal, b:t.current.bTotal, myNet:null});
+      t.phase = "settled";
+      t.phaseStartedAt = now - (SETTLE_MS - pat.remainMs);
+      t.phaseEndsAt = now + pat.remainMs;
+      t.revealCount = t.current.seq.length;
+    }
+    return t;
+  }
+
+  function startBetting(t, at){
+    t.round++;
+    t.current = null;
+    t.revealCount = 0;
+    t.bets = {player:0,banker:0,tie:0};
+    t.betStack = [];
+    t.settledNet = null;
+    t.settledResults = null;
+    t.phase = "betting";
+    t.phaseStartedAt = at;
+    t.phaseEndsAt = at + t.betSeconds*1000;
+  }
+  function startDealing(t, at){
+    t.current = computeHand(t);
+    t.revealCount = 0;
+    t.phase = "dealing";
+    t.phaseStartedAt = at;
+    t.phaseEndsAt = at + dealingDurationMs(t.current);
+    if(betTotalOf(t) > 0){
+      t.lastBets = {player:t.bets.player, banker:t.bets.banker, tie:t.bets.tie};
+    }
+  }
+  function settleTable(t, at, quiet){
+    var hand = t.current;
+    var betTotal = betTotalOf(t);
+    var returns = 0, results = {};
+    ["player","banker","tie"].forEach(function(type){
+      var bet = t.bets[type];
+      if(bet === 0){ results[type] = null; return; }
+      if(hand.winner === "tie" && type !== "tie"){
+        returns += bet;
+        results[type] = {text:"退回本金 " + fmt(bet), cls:"push"};
+      } else if(type === hand.winner){
+        var profit = type==="banker" ? Math.floor(bet*0.95) : (type==="tie" ? bet*8 : bet);
+        returns += bet + profit;
+        results[type] = {text:"+" + fmt(profit), cls:"pos"};
+      } else {
+        results[type] = {text:"-" + fmt(bet), cls:"neg"};
+      }
+    });
+    var net = betTotal > 0 ? returns - betTotal : null;
+    if(betTotal > 0){
+      state.balance += returns;
+      t.settledNet = net;
+      t.settledResults = results;
+      state.myHistory.unshift({
+        tableName:t.name, round:t.round, winner:hand.winner,
+        p:hand.pTotal, b:hand.bTotal, betTotal:betTotal, net:net
+      });
+      renderMoney(); renderMyHistory();
+      var viewing = state.view==="table" && state.currentTableId===t.id;
+      if(!quiet){
+        if(viewing){ if(net>0) sndWin(); else if(net<0) sndLose(); }
+        else toast(t.name + " 第 " + t.round + " 局 " +
+          (hand.winner==="tie" ? "和局" : SHORT[hand.winner]+"勝") +
+          "（閒 " + hand.pTotal + " : 莊 " + hand.bTotal + "），你" +
+          (net>0 ? "贏 " + fmt(net) : net<0 ? "輸 " + fmt(-net) : "不輸不贏"));
+      }
+    }
+    t.history.push({round:t.round, winner:hand.winner, p:hand.pTotal, b:hand.bTotal, myNet:net});
+    t.revealCount = hand.seq.length;
+    t.phase = "settled";
+    t.phaseStartedAt = at;
+    t.phaseEndsAt = at + SETTLE_MS;
+  }
+  // Advance one table through any phase boundaries that have passed.
+  // Uses scheduled times, so a backgrounded tab catches up on return.
+  function advanceTable(t, now){
+    var guard = 0, changed = false;
+    while(now >= t.phaseEndsAt && guard++ < 2000){
+      var at = t.phaseEndsAt;
+      var quiet = (now - at) > 30000; // catching up long absence: no toasts/sounds
+      if(t.phase === "betting") startDealing(t, at);
+      else if(t.phase === "dealing") settleTable(t, at, quiet);
+      else startBetting(t, at);
+      changed = true;
+    }
+    return changed;
+  }
+
+  function countsOf(t){
+    var c = {banker:0, player:0, tie:0};
+    t.history.forEach(function(h){ c[h.winner]++; });
+    return c;
+  }
+  function streakOf(t){
+    var type=null, n=0;
+    for(var i=t.history.length-1;i>=0;i--){
+      var w=t.history[i].winner;
+      if(w==="tie") continue;
+      if(type===null){ type=w; n=1; }
+      else if(w===type) n++;
+      else break;
+    }
+    return {type:type, n:n};
+  }
+  /* ---- scoreboard roads: big road (hollow rings) + bead plate (solid) ---- */
+  // Big road placement: same winner stacks downward, a switch starts a new
+  // column, a streak longer than 6 (or blocked below) turns right as a
+  // dragon tail. Ties attach to the previous ring as a green slash.
+  function computeBigRoad(history){
+    var cells = [], occupied = {}, last = null;
+    var streakStartCol = 0, turned = false, pendingTies = 0, maxCol = -1;
+    history.forEach(function(h, idx){
+      if(h.winner === "tie"){
+        if(last){ last.ties++; last.lastIndex = idx; }
+        else pendingTies++;
+        return;
+      }
+      var col, row;
+      if(!last){
+        col = 0; row = 0; streakStartCol = 0; turned = false;
+      } else if(h.winner === last.winner){
+        if(!turned && last.row < 5 && !occupied[last.col + "," + (last.row + 1)]){
+          col = last.col; row = last.row + 1;
+        } else {
+          turned = true; col = last.col + 1; row = last.row;
+          while(occupied[col + "," + row]) col++;
+        }
+      } else {
+        col = streakStartCol + 1; row = 0; turned = false;
+        while(occupied[col + "," + row]) col++;
+        streakStartCol = col;
+      }
+      var cell = {col:col, row:row, winner:h.winner, ties:pendingTies,
+                  round:h.round, p:h.p, b:h.b, lastIndex:idx};
+      pendingTies = 0;
+      occupied[col + "," + row] = cell;
+      cells.push(cell);
+      last = cell;
+      if(col > maxCol) maxCol = col;
+    });
+    return {cells:cells, maxCol:maxCol};
+  }
+  function buildRoadBoard(history, cellPx, minCols){
+    var big = computeBigRoad(history);
+    var cols = Math.max(minCols, big.maxCol + 1, history.length);
+    var latestIdx = history.length - 1;
+    var board = document.createElement("div");
+    board.className = "road-board";
+    board.style.setProperty("--cell", cellPx + "px");
+    board.setAttribute("role", "img");
+    board.setAttribute("aria-label",
+      "路單：上方大路紅圈莊、藍圈閒、綠斜線和局，下方珠盤路照局數排列，共 " +
+      history.length + " 局" +
+      (history.length ? "，最新一局" + NAMES[history[latestIdx].winner] : ""));
+
+    var bigEl = document.createElement("div");
+    bigEl.className = "road-big";
+    bigEl.style.width = (cols * cellPx) + "px";
+    bigEl.style.height = (6 * cellPx) + "px";
+    big.cells.forEach(function(c){
+      var cellEl = document.createElement("span");
+      cellEl.className = "big-cell";
+      cellEl.style.left = (c.col * cellPx) + "px";
+      cellEl.style.top = (c.row * cellPx) + "px";
+      var ring = document.createElement("span");
+      ring.className = "big-ring " + c.winner + (c.lastIndex === latestIdx ? " latest" : "");
+      ring.title = "第 " + c.round + " 局 " + NAMES[c.winner] +
+        "（閒 " + c.p + " : 莊 " + c.b + "）" +
+        (c.ties ? "，之後和局 " + c.ties + " 次" : "");
+      if(c.ties > 0){
+        var slash = document.createElement("span");
+        slash.className = "tie-slash";
+        ring.appendChild(slash);
+        if(c.ties > 1){
+          var badge = document.createElement("span");
+          badge.className = "tie-count";
+          badge.textContent = c.ties;
+          ring.appendChild(badge);
+        }
+      }
+      cellEl.appendChild(ring);
+      bigEl.appendChild(cellEl);
+    });
+    board.appendChild(bigEl);
+
+    var beadEl = document.createElement("div");
+    beadEl.className = "road-bead";
+    beadEl.style.width = (cols * cellPx) + "px";
+    beadEl.style.height = cellPx + "px";
+    history.forEach(function(h, i){
+      var cellEl = document.createElement("span");
+      cellEl.className = "bead-cell";
+      cellEl.style.left = (i * cellPx) + "px";
+      cellEl.style.top = "0px";
+      var bead = document.createElement("span");
+      bead.className = "bead " + h.winner + (i === latestIdx ? " latest" : "");
+      bead.textContent = SHORT[h.winner];
+      bead.title = "第 " + h.round + " 局 " + NAMES[h.winner] +
+        "（閒 " + h.p + " : 莊 " + h.b + "）";
+      cellEl.appendChild(bead);
+      beadEl.appendChild(cellEl);
+    });
+    board.appendChild(beadEl);
+    return board;
+  }
+  // Re-render a road, keeping the reader's scroll spot unless they were
+  // already at (or near) the latest end, in which case follow the newest.
+  function renderRoadInto(container, history, cellPx, minCols){
+    var prevScroll = container.scrollLeft;
+    var wasNearEnd = !container.firstChild ||
+      (container.scrollWidth - container.clientWidth - prevScroll < cellPx * 2);
+    container.innerHTML = "";
+    container.appendChild(buildRoadBoard(history, cellPx, minCols));
+    container.scrollLeft = wasNearEnd ? container.scrollWidth : prevScroll;
+  }
+  function phaseSecondsLeft(t, now){
+    return Math.max(0, Math.ceil((t.phaseEndsAt - now)/1000));
+  }
+  function phaseFraction(t, now){
+    var total = t.phaseEndsAt - t.phaseStartedAt;
+    if(total <= 0) return 0;
+    var f = (now - t.phaseStartedAt)/total;
+    return Math.max(0, Math.min(1, f));
+  }
+  function statusText(t, now){
+    if(t.phase === "betting") return "下注中 · 剩 " + phaseSecondsLeft(t, now) + " 秒";
+    if(t.phase === "dealing") return "發牌中";
+    var w = t.current ? t.current.winner : null;
+    return "結算 · " + (w==="tie" ? "和局" : SHORT[w] + "勝");
+  }
+
+  /* ---------------- money / my history ---------------- */
+  function renderMoney(){
+    $("balance").textContent = fmt(state.balance);
+    $("activeBet").textContent = fmt(activeBetTotal());
+  }
+  function renderMyHistory(){
+    var ul = $("myHistory"); ul.innerHTML = "";
+    var net = 0;
+    state.myHistory.forEach(function(h){ net += h.net; });
+    var netEl = $("myNet");
+    netEl.textContent = signed(net);
+    netEl.className = "net " + (net>0?"pos":net<0?"neg":"zero");
+    if(state.myHistory.length === 0){
+      ul.innerHTML = '<li><span class="detail">還沒有下注紀錄，進一間牌桌下注吧。</span></li>';
+      return;
+    }
+    state.myHistory.slice(0,8).forEach(function(h){
+      var li = document.createElement("li");
+      var cls = h.net>0?"pos":h.net<0?"neg":"zero";
+      li.innerHTML =
+        '<span class="who '+h.winner+'">' + SHORT[h.winner] + (h.winner==="tie"?"局":"勝") + '</span>' +
+        '<span class="detail">' + h.tableName + ' 第 ' + h.round + ' 局 · 閒 ' + h.p + ' : 莊 ' + h.b + ' · 下注 ' + fmt(h.betTotal) + '</span>' +
+        '<span class="net '+cls+'">' + signed(h.net) + '</span>';
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------------- lobby ---------------- */
+  function buildLobby(){
+    var grid = $("lobbyGrid"); grid.innerHTML = "";
+    state.tables.forEach(function(t){
+      var card = document.createElement("article");
+      card.className = "table-card";
+      card.id = "card-" + t.id;
+      card.innerHTML =
+        '<div class="tc-head">' +
+          '<div><div class="tc-name">' + t.name + '</div>' +
+          '<div class="tc-code">' + t.code + ' · 百家樂</div></div>' +
+          '<span class="status-pill" data-role="status"></span>' +
+        '</div>' +
+        '<div class="phase-bar"><i data-role="bar"></i></div>' +
+        '<div class="tc-meta">' +
+          '<span>最低下注 <b>' + fmt(t.minBet) + '</b></span>' +
+          '<span>下注時間 <b>' + t.betSeconds + ' 秒</b></span>' +
+          '<span data-role="round"></span>' +
+          '<span data-role="shoe"></span>' +
+        '</div>' +
+        '<div class="tc-counts" data-role="counts"></div>' +
+        '<div class="road-scroll" data-role="road" aria-label="' + t.name + '路單"></div>' +
+        '<div class="tc-recent" data-role="recent"></div>' +
+        '<div class="tc-foot">' +
+          '<span class="my-bet-badge" data-role="mybet" hidden></span>' +
+          '<button class="enter-btn" type="button">進入牌間</button>' +
+        '</div>';
+      card.querySelector(".enter-btn").addEventListener("click", function(){ enterTable(t.id); });
+      grid.appendChild(card);
+      t.renderedHistoryLen = -1;
+    });
+  }
+  function updateLobbyCard(t, now){
+    var card = $("card-" + t.id);
+    if(!card) return;
+    var pill = card.querySelector('[data-role="status"]');
+    var secs = phaseSecondsLeft(t, now);
+    var urgent = t.phase==="betting" && secs<=5;
+    pill.className = "status-pill " + t.phase + (urgent ? " urgent" : "");
+    pill.textContent = statusText(t, now);
+    var frac = phaseFraction(t, now);
+    card.querySelector('[data-role="bar"]').style.width =
+      ((t.phase==="betting" ? 1-frac : frac)*100) + "%";
+    card.querySelector('[data-role="round"]').innerHTML = "第 <b>" + t.round + "</b> 局";
+    card.querySelector('[data-role="shoe"]').innerHTML = "牌靴剩 <b>" + t.shoe.length + "</b> 張";
+    var badge = card.querySelector('[data-role="mybet"]');
+    var myBet = betTotalOf(t);
+    badge.hidden = myBet === 0;
+    if(myBet > 0) badge.textContent = "已下注 " + fmt(myBet);
+
+    if(t.renderedHistoryLen !== t.history.length){
+      t.renderedHistoryLen = t.history.length;
+      var c = countsOf(t), st = streakOf(t);
+      card.querySelector('[data-role="counts"]').innerHTML =
+        '<span class="b">莊 ' + c.banker + '</span>' +
+        '<span class="p">閒 ' + c.player + '</span>' +
+        '<span class="t">和 ' + c.tie + '</span>' +
+        (st.n>=3 ? '<span class="streak">連開 ' + st.n + ' 把' + SHORT[st.type] + '</span>' : '');
+      renderRoadInto(card.querySelector('[data-role="road"]'), t.history, 13, 22);
+      var recent = t.history.slice(-5).reverse().map(function(h){
+        return "第" + h.round + "局 " + SHORT[h.winner] + (h.winner==="tie"?"":"勝") +
+               " " + h.p + ":" + h.b;
+      }).join("　·　");
+      card.querySelector('[data-role="recent"]').textContent = "最近：" + recent;
+    }
+  }
+  function updateLobby(now){
+    state.tables.forEach(function(t){ updateLobbyCard(t, now); });
+  }
+
+  /* ---------------- table view ---------------- */
+  function cardElement(card, isThird, flipNow){
+    var wrap = document.createElement("div");
+    wrap.className = "card-wrap" + (isThird ? " third" : "");
+    var face = ["J","Q","K"].indexOf(card.rank) >= 0;
+    wrap.innerHTML =
+      '<div class="card' + (flipNow ? " flipped" : "") + '"><div class="card-inner">' +
+        '<div class="card-face card-back"></div>' +
+        '<div class="card-face card-front' + (card.red ? " red" : "") + '">' +
+          '<span class="corner tl">' + card.rank + '<small>' + card.suit + '</small></span>' +
+          '<span class="pip' + (face ? " face" : "") + '">' + (face ? card.rank : card.suit) + '</span>' +
+          '<span class="corner br">' + card.rank + '<small>' + card.suit + '</small></span>' +
+        '</div>' +
+      '</div></div>' +
+      (isThird ? '<span class="third-label">補牌</span>' : '');
+    return wrap;
+  }
+  function renderHands(t, animateLast){
+    var revealed = t.current ? t.current.seq.slice(0, t.revealCount) : [];
+    ["player","banker"].forEach(function(side){
+      var box = $(side+"Cards");
+      box.innerHTML = "";
+      var sideCards = revealed.filter(function(s){ return s.side===side; });
+      var handCards = [];
+      sideCards.forEach(function(s, i){
+        handCards.push(s.card);
+        var isLast = animateLast && revealed[revealed.length-1] === s;
+        var el = cardElement(s.card, s.isThird, !isLast);
+        box.appendChild(el);
+        if(isLast){
+          requestAnimationFrame(function(){
+            setTimeout(function(){ el.querySelector(".card").classList.add("flipped"); }, 180);
+          });
+        }
+      });
+      for(var i=sideCards.length; i<2; i++){
+        var slot = document.createElement("div");
+        slot.className = "slot";
+        box.appendChild(slot);
+      }
+      $(side+"Points").textContent = handCards.length ? handTotal(handCards) : "–";
+      var tag = "";
+      if(t.current && t.phase!=="betting" && sideCards.length>=2 && t.current.natural){
+        var total2 = handTotal(sideCards.slice(0,2).map(function(s){ return s.card; }));
+        if(total2 >= 8) tag = "天牌";
+      }
+      $(side+"Tag").textContent = tag;
+      $(side+"Hand").classList.toggle("winner",
+        t.phase==="settled" && t.current &&
+        (t.current.winner===side || t.current.winner==="tie"));
+    });
+  }
+  function renderBets(t){
+    ["player","tie","banker"].forEach(function(type){
+      var amt = t.bets[type];
+      $("amount-"+type).textContent = amt ? fmt(amt) : "";
+      var zone = $("zone-"+type);
+      zone.classList.toggle("has-bet", amt>0);
+      zone.classList.toggle("locked", t.phase!=="betting");
+      zone.classList.toggle("zone-win",
+        t.phase==="settled" && t.current && t.current.winner===type);
+      zone.disabled = t.phase!=="betting";
+      var box = $("chips-"+type); box.innerHTML = "";
+      if(amt){
+        var rest=amt, stack=[];
+        [5000,1000,500,100].forEach(function(v){
+          while(rest>=v && stack.length<6){ stack.push(v); rest-=v; }
+        });
+        stack.forEach(function(v,i){
+          var c=document.createElement("span");
+          c.className="mini-chip";
+          c.style.background=CHIP_COLORS[v];
+          c.style.bottom=(i*4)+"px";
+          c.style.zIndex=i;
+          c.textContent = v>=1000 ? (v/1000)+"K" : v;
+          box.appendChild(c);
+        });
+      }
+      var r = $("result-"+type);
+      var res = (t.phase==="settled" && t.settledResults) ? t.settledResults[type] : null;
+      r.textContent = res ? res.text : "";
+      r.className = "zone-result" + (res ? " " + res.cls : "");
+    });
+  }
+  function renderChips(t){
+    var row = $("chipRow"); row.innerHTML = "";
+    CHIP_VALUES.forEach(function(v){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip c"+v + (v===state.selectedChip ? " selected" : "");
+      b.innerHTML = fmt(v) + "<small>CHIP</small>";
+      b.setAttribute("aria-label", "選擇 " + fmt(v) + " 籌碼");
+      b.setAttribute("aria-pressed", v===state.selectedChip ? "true" : "false");
+      b.disabled = t.phase !== "betting";
+      b.addEventListener("click", function(){
+        state.selectedChip = v; sndChip(); renderChips(t);
+      });
+      row.appendChild(b);
+    });
+  }
+  function updateControls(t){
+    var betting = t.phase === "betting";
+    $("undoBtn").disabled = !betting || t.betStack.length===0;
+    $("clearBtn").disabled = !betting || betTotalOf(t)===0;
+    var rep = $("repeatBtn");
+    if(betting && t.lastBets && betTotalOf(t)===0){
+      var sum = t.lastBets.player + t.lastBets.banker + t.lastBets.tie;
+      rep.style.display = "";
+      rep.textContent = "重複上局下注（" + fmt(sum) + "）";
+      rep.disabled = state.balance < sum;
+    } else {
+      rep.style.display = "none";
+    }
+    $("betHint").textContent = betting
+      ? "在倒數結束前點「閒 / 和 / 莊」區域即時下注（本桌最低 " + fmt(t.minBet) + "），可以同時下多個區域。倒數歸零就鎖注發牌。"
+      : "本局已鎖注，等結算後自動進入下一局下注期。也可以先返回大廳看其他牌間。";
+    renderChips(t);
+  }
+  function phaseMessage(t){
+    if(t.phase === "betting"){
+      var total = betTotalOf(t);
+      return total > 0
+        ? "已下注共 " + fmt(total) + "，倒數結束即鎖注發牌。還可以加注或撤銷。"
+        : "下注中 — 選好籌碼，點「閒 / 和 / 莊」區域下注。";
+    }
+    if(t.phase === "dealing"){
+      if(t.revealCount < 4) return "停止下注，發牌中…";
+      var h = t.current;
+      if(h.natural) return "天牌！閒 " + h.pTotal + " 點、莊 " + h.bTotal + " 點，雙方不補牌。";
+      return "閒 " + h.pTotal + " 點、莊 " + h.bTotal + " 點" +
+             (t.revealCount < h.seq.length ? "，依補牌規則繼續…" : "，結算中…");
+    }
+    // settled
+    var hand = t.current;
+    var text = hand.winner==="tie"
+      ? "和局！雙方都是 " + hand.pTotal + " 點。"
+      : NAMES[hand.winner] + " " + Math.max(hand.pTotal,hand.bTotal) + " 點勝 " +
+        NAMES[hand.winner==="player"?"banker":"player"] + " " + Math.min(hand.pTotal,hand.bTotal) + " 點。";
+    if(t.settledNet !== null && t.settledNet !== undefined){
+      text += ' 本局淨 <span class="' + (t.settledNet>0?"net-pos":t.settledNet<0?"net-neg":"") + '">' +
+              signed(t.settledNet) + "</span>，餘額 " + fmt(state.balance) + "。";
+    }
+    text += " 下一局即將開始下注。";
+    return text;
+  }
+  function renderTableRoad(t){
+    var c = countsOf(t), st = streakOf(t);
+    $("statBanker").textContent = c.banker;
+    $("statPlayer").textContent = c.player;
+    $("statTie").textContent = c.tie;
+    $("statRounds").textContent = t.history.length;
+    $("streakLine").textContent = st.n>=2
+      ? "目前連開 " + st.n + " 把「" + SHORT[st.type] + "」（和局不中斷）。上方大路連開往下排、換莊閒換一欄、長龍轉彎；下方珠盤路照局數排。"
+      : "上方大路：連開往下排，換莊閒換一欄，長龍到底會轉彎；下方珠盤路照局數一顆一顆排。";
+    renderRoadInto($("road"), t.history, 24, 24);
+    var ul = $("history"); ul.innerHTML = "";
+    t.history.slice(-12).reverse().forEach(function(h){
+      var li = document.createElement("li");
+      var netHtml = h.myNet===null || h.myNet===undefined
+        ? '<span class="net zero">未下注</span>'
+        : '<span class="net ' + (h.myNet>0?"pos":h.myNet<0?"neg":"zero") + '">' + signed(h.myNet) + '</span>';
+      li.innerHTML =
+        '<span class="who '+h.winner+'">' + SHORT[h.winner] + (h.winner==="tie"?"局":"勝") + '</span>' +
+        '<span class="detail">第 ' + h.round + ' 局 · 閒 ' + h.p + ' : 莊 ' + h.b + '</span>' + netHtml;
+      ul.appendChild(li);
+    });
+  }
+  function renderTableView(t, animateLast){
+    $("tableName").textContent = t.name;
+    $("roadTitle").textContent = t.name + " 路單";
+    renderHands(t, animateLast);
+    renderBets(t);
+    updateControls(t);
+    renderTableRoad(t);
+    $("message").innerHTML = phaseMessage(t);
+    var banner = $("banner");
+    if(t.phase === "settled" && t.current){
+      banner.className = "banner show " + t.current.winner + "-win";
+      $("bannerBig").textContent = t.current.winner==="tie" ? "和 局" : SHORT[t.current.winner] + " 勝";
+      $("bannerSub").textContent = "閒 " + t.current.pTotal + " : 莊 " + t.current.bTotal +
+        (t.settledNet!==null && t.settledNet!==undefined ? "　本局 " + signed(t.settledNet) : "");
+    } else {
+      banner.className = "banner";
+    }
+    updateTableDynamic(t, Date.now());
+  }
+  var lastCountdownSec = null;
+  function updateTableDynamic(t, now){
+    $("tableSub").textContent = t.code + " · 第 " + t.round + " 局 · 牌靴剩 " + t.shoe.length +
+      " 張 · 最低下注 " + fmt(t.minBet);
+    var secs = phaseSecondsLeft(t, now);
+    var label = t.phase==="betting" ? "下注倒數" : (t.phase==="dealing" ? "發牌中" : "結算中");
+    $("phaseLabel").textContent = label;
+    $("countdownSec").textContent = t.phase==="dealing" ? "· · ·" : secs + " 秒";
+    var frac = phaseFraction(t, now);
+    $("phaseBarFill").style.width = ((t.phase==="betting" ? 1-frac : frac)*100) + "%";
+    $("countdownBox").classList.toggle("urgent", t.phase==="betting" && secs<=5);
+    if(t.phase==="betting" && secs<=3 && secs>=1 && secs!==lastCountdownSec){
+      sndTick();
+    }
+    lastCountdownSec = secs;
+  }
+
+  function enterTable(id){
+    state.view = "table";
+    state.currentTableId = id;
+    $("lobbyView").hidden = true;
+    $("tableView").hidden = false;
+    lastCountdownSec = null;
+    renderTableView(currentTable(), false);
+    window.scrollTo(0,0);
+  }
+  function backToLobby(){
+    state.view = "lobby";
+    state.currentTableId = null;
+    $("tableView").hidden = true;
+    $("lobbyView").hidden = false;
+    updateLobby(Date.now());
+    // Roads re-rendered while the lobby was hidden lose their scroll spot;
+    // bring each one back to the latest result.
+    requestAnimationFrame(function(){
+      document.querySelectorAll('#lobbyGrid [data-role="road"]').forEach(function(el){
+        el.scrollLeft = el.scrollWidth;
+      });
+    });
+    window.scrollTo(0,0);
+  }
+  $("backBtn").addEventListener("click", backToLobby);
+
+  /* ---------------- betting actions ---------------- */
+  function placeBet(t, type, amount, silent){
+    if(t.phase !== "betting") return false;
+    if(t.bets[type] === 0 && amount < t.minBet){
+      if(!silent) toast(t.name + "最低下注 " + fmt(t.minBet) + "，請選大一點的籌碼。");
+      return false;
+    }
+    if(state.balance < amount){
+      if(!silent){
+        toast("餘額不足，無法再下 " + fmt(amount) + "。可以換小一點的籌碼，或清除下注重來。");
+        var z = $("zone-"+type); z.classList.remove("shake"); void z.offsetWidth; z.classList.add("shake");
+      }
+      return false;
+    }
+    state.balance -= amount;
+    t.bets[type] += amount;
+    t.betStack.push({type:type, amount:amount});
+    if(!silent){
+      sndChip();
+      var a = $("amount-"+type);
+      a.classList.remove("pop"); void a.offsetWidth; a.classList.add("pop");
+    }
+    renderMoney();
+    if(state.view==="table" && state.currentTableId===t.id){
+      renderBets(t); updateControls(t);
+      $("message").innerHTML = phaseMessage(t);
+    }
+    return true;
+  }
+  ["player","tie","banker"].forEach(function(type){
+    $("zone-"+type).addEventListener("click", function(){
+      var t = currentTable();
+      if(!t || t.phase !== "betting") return;
+      placeBet(t, type, state.selectedChip);
+    });
+  });
+  $("undoBtn").addEventListener("click", function(){
+    var t = currentTable(); if(!t || t.phase!=="betting") return;
+    var last = t.betStack.pop(); if(!last) return;
+    t.bets[last.type] -= last.amount;
+    state.balance += last.amount;
+    sndChip(); renderMoney(); renderBets(t); updateControls(t);
+    $("message").innerHTML = phaseMessage(t);
+  });
+  $("clearBtn").addEventListener("click", function(){
+    var t = currentTable(); if(!t || t.phase!=="betting") return;
+    state.balance += betTotalOf(t);
+    t.bets = {player:0,banker:0,tie:0};
+    t.betStack = [];
+    sndChip(); renderMoney(); renderBets(t); updateControls(t);
+    $("message").innerHTML = phaseMessage(t);
+  });
+  $("repeatBtn").addEventListener("click", function(){
+    var t = currentTable(); if(!t || t.phase!=="betting" || !t.lastBets) return;
+    var sum = t.lastBets.player + t.lastBets.banker + t.lastBets.tie;
+    if(state.balance < sum){ toast("餘額不足，無法重複上局的 " + fmt(sum) + " 下注。"); return; }
+    ["player","tie","banker"].forEach(function(type){
+      if(t.lastBets[type] > 0) placeBet(t, type, t.lastBets[type], true);
+    });
+    sndChip();
+  });
+
+  /* ---------------- reset / overlay ---------------- */
+  function showOverlay(isManual){
+    $("overlayTitle").textContent = isManual ? "重新開始？" : "籌碼用完了";
+    $("overlayText").textContent = isManual
+      ? "餘額回到 10,000，所有牌間的路單與紀錄重置，進行中的下注也會取消。確定要重開嗎？"
+      : "餘額不足最低下注 100，且沒有進行中的下注。重新開始會回到 10,000 虛擬籌碼，所有牌間紀錄也會重置。";
+    $("overlayCancel").style.display = isManual ? "" : "none";
+    $("overlay").classList.add("show");
+  }
+  function hideOverlay(){ $("overlay").classList.remove("show"); }
+  function fullReset(){
+    state.balance = START_BALANCE;
+    state.myHistory = [];
+    state.brokeShown = false;
+    var now = Date.now();
+    state.tables = TABLE_CONFIGS.map(function(cfg, idx){ return createTable(cfg, idx, now); });
+    buildLobby();
+    renderMoney(); renderMyHistory();
+    hideOverlay();
+    backToLobby();
+    toast("已重新開始 · 餘額 10,000，6 間牌桌運作中");
+  }
+  $("resetBtn").addEventListener("click", function(){ showOverlay(true); });
+  $("overlayBtn").addEventListener("click", fullReset);
+  $("overlayCancel").addEventListener("click", hideOverlay);
+  $("soundBtn").addEventListener("click", function(){
+    state.sound = !state.sound;
+    this.textContent = "音效：" + (state.sound ? "開" : "關");
+    if(state.sound) sndChip();
+  });
+
+  /* ---------------- main loop ---------------- */
+  function tick(){
+    var now = Date.now();
+    var d = new Date(now);
+    function pad(n){ return (n<10?"0":"") + n; }
+    $("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+
+    var viewed = currentTable();
+    state.tables.forEach(function(t){
+      var phaseBefore = t.phase;
+      var revealBefore = t.revealCount;
+      advanceTable(t, now);
+      if(t.phase === "dealing"){
+        var rc = revealCountAt(t, now);
+        if(rc !== t.revealCount){
+          t.revealCount = rc;
+          if(viewed === t){
+            sndCard();
+            renderHands(t, true);
+            $("message").innerHTML = phaseMessage(t);
+          }
+        }
+      }
+      if(viewed === t && t.phase !== phaseBefore){
+        renderTableView(t, false);
+      } else if(viewed === t && t.revealCount !== revealBefore && t.phase !== "dealing"){
+        renderTableView(t, false);
+      }
+    });
+
+    if(state.view === "lobby") updateLobby(now);
+    else if(viewed) updateTableDynamic(viewed, now);
+
+    if(state.balance < 100 && activeBetTotal() === 0 && !state.brokeShown){
+      state.brokeShown = true;
+      showOverlay(false);
+    }
+    if(state.balance >= 100) state.brokeShown = false;
+  }
+
+  /* ---------------- init ---------------- */
+  var startNow = Date.now();
+  state.tables = TABLE_CONFIGS.map(function(cfg, idx){ return createTable(cfg, idx, startNow); });
+  buildLobby();
+  renderMoney();
+  renderMyHistory();
+  updateLobby(startNow);
+  setInterval(tick, 200);
+  tick();
+})();
+</script>
+</body>
+</html>
